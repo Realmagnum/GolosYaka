@@ -1445,27 +1445,37 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
         if model.isBundled {
             let clamped = Self.clampSilences(wavURL: wavURL)
             let effectiveWavURL = clamped?.url ?? wavURL
-            let output: String
+            let v3Command: (String, [String])? = {
+                guard let cli = Bundle.main.path(forResource: "transcribe-cli", ofType: nil),
+                      let gguf = Bundle.main.path(forResource: RecognitionModel.russianGigaAM.fileName, ofType: "gguf") else {
+                    return nil
+                }
+                return (cli, ["-m", gguf, "--timestamps", "word", effectiveWavURL.path])
+            }()
+            let command: (String, [String])?
             if model.inferenceType == .bundledGiga4 {
-                guard let cliPath = Bundle.main.path(forResource: "gigaam4-cli", ofType: nil),
-                      let resources = Bundle.main.resourceURL else {
+                if let cli = Bundle.main.path(forResource: "gigaam4-cli", ofType: nil),
+                   let resources = Bundle.main.resourceURL {
+                    let modelDir = resources.appendingPathComponent(model.fileName).path
+                    if FileManager.default.fileExists(atPath: modelDir) {
+                        command = (cli, ["-m", modelDir, "--timestamps", "word", effectiveWavURL.path])
+                    } else {
+                        AppLogger.shared.error("Recognition", "Модель GigaAM v4 не найдена в бандле", details: modelDir)
+                        command = v3Command
+                    }
+                } else {
                     AppLogger.shared.error("Recognition", "gigaam4-cli не найден в бандле")
-                    return ("", [])
+                    command = v3Command
                 }
-                let modelDir = resources.appendingPathComponent(model.fileName).path
-                guard FileManager.default.fileExists(atPath: modelDir) else {
-                    AppLogger.shared.error("Recognition", "Модель GigaAM v4 не найдена в бандле", details: modelDir)
-                    return ("", [])
-                }
-                output = runCLIProcess(cliPath, arguments: ["-m", modelDir, "--timestamps", "word", effectiveWavURL.path])
+            } else if let cli = Bundle.main.path(forResource: "transcribe-cli", ofType: nil),
+                      let modelPath = Bundle.main.path(forResource: model.fileName, ofType: "gguf") {
+                command = (cli, ["-m", modelPath, "--timestamps", "word", effectiveWavURL.path])
             } else {
-                guard let cliPath = Bundle.main.path(forResource: "transcribe-cli", ofType: nil),
-                      let modelPath = Bundle.main.path(forResource: model.fileName, ofType: "gguf") else {
-                    AppLogger.shared.error("Recognition", "transcribe-cli или встроенная модель не найдены в бандле")
-                    return ("", [])
-                }
-                output = runCLIProcess(cliPath, arguments: ["-m", modelPath, "--timestamps", "word", effectiveWavURL.path])
+                AppLogger.shared.error("Recognition", "transcribe-cli или встроенная модель не найдены в бандле")
+                command = nil
             }
+            guard let (cliPath, arguments) = command else { return ("", []) }
+            let output = runCLIProcess(cliPath, arguments: arguments)
             var rawWords = Self.parseGigaAMTokens(output)
             if let clamped {
                 rawWords = rawWords.map { w in

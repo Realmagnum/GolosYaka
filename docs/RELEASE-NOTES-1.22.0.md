@@ -17,6 +17,8 @@
   0,7 с, скорость — примерно как у v3.
 
 ### Прочее
+- **Меню выбора модели расширено:** названия `GigaAM v4`, `GigaAM v3` и Whisper
+  больше не обрезаются, выпадающий список шире поля ввода.
 - Обновлены бейдж и заставка: `GIGAAM V4`.
 - Подробный отчёт об исследовании и сравнении: `docs/GIGAAM4-RESEARCH.md`.
 - Требование для v4: macOS 14+ (само приложение по-прежнему запускается на 13+).
@@ -35,6 +37,8 @@
   The bundled model is 242 MB, startup is about 0.7 s, and speed is on par with v3.
 
 ### Other
+- **Wider model menu:** `GigaAM v4`, `GigaAM v3` and Whisper names no longer
+  truncate; the dropdown is wider than its trigger.
 - Updated badge and splash: `GIGAAM V4`.
 - Full research and comparison report: `docs/GIGAAM4-RESEARCH.md`.
 - v4 requires macOS 14+ (the app itself still runs on 13+).

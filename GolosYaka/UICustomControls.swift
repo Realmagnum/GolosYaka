@@ -455,16 +455,20 @@ struct UIDropdownPicker<Value: Hashable>: View {
     var width: CGFloat? = nil
     var fullWidth: Bool = false
     var minWidth: CGFloat = 180
+    /// Минимальная ширина выпадающего списка (панели), независимо от ширины триггера.
+    var panelMinWidth: CGFloat? = nil
     /// Максимальная высота выпадающего списка (доля экрана).
     var maxHeight: CGFloat? = nil
 
     init(selection: Binding<Value>, options: [UIDropdownOption<Value>], width: CGFloat? = nil,
-         fullWidth: Bool = false, minWidth: CGFloat = 180, maxHeight: CGFloat? = nil) {
+         fullWidth: Bool = false, minWidth: CGFloat = 180, panelMinWidth: CGFloat? = nil,
+         maxHeight: CGFloat? = nil) {
         self._selection = selection
         self.options = options
         self.width = width
         self.fullWidth = fullWidth
         self.minWidth = minWidth
+        self.panelMinWidth = panelMinWidth
         self.maxHeight = maxHeight
     }
 
@@ -519,7 +523,7 @@ struct UIDropdownPicker<Value: Hashable>: View {
         guard !suppressOpen else { suppressOpen = false; return }
         guard let anchorView else { return }
         isOpen = true
-        let pw = max(minWidth, anchorView.bounds.width)
+        let pw = max(minWidth, anchorView.bounds.width, panelMinWidth ?? 0)
         let rows = options.map { o in
             DropdownRow(text: o.text, icon: o.icon, isSelected: o.value == selection,
                         onTap: { selection = o.value; closeAction() }, isDivider: false)

@@ -290,7 +290,7 @@ struct SettingsView: View {
                                 } else {
                                     return UIDropdownOption(LocalizedStringKey(m.name), value: m.id)
                                 }
-                            }, width: 200)
+                            }, width: 250, panelMinWidth: 340)
 
                             UIOutlineButton(title: "+ Инференс") {
                                 showingAddInferenceSheet = true
