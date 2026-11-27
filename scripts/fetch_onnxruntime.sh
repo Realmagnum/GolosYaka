@@ -12,27 +12,45 @@ DEST="$ROOT/third_party/onnxruntime"
 VERSION="${ONNXRUNTIME_VERSION:-1.32.0}"
 mkdir -p "$DEST"
 
-URL="${ONNXRUNTIME_WHEEL_URL:-}"
-if [[ -z "$URL" ]]; then
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+dylib_from() {
+    local path
+    path="$(find "$1" -name 'libonnxruntime.*.dylib' -print -quit)"
+    if [[ -z "$path" ]]; then
+        echo "❌ В $1 не найден libonnxruntime.*.dylib" >&2
+        return 1
+    fi
+    cp "$path" "$DEST/libonnxruntime.1.dylib"
+}
+
+echo "==> ONNX Runtime $VERSION"
+if [[ -n "${ONNXRUNTIME_WHEEL_URL:-}" ]]; then
+    curl -L --fail --silent --show-error -o "$TMP/ort.whl" "$ONNXRUNTIME_WHEEL_URL"
+    unzip -q "$TMP/ort.whl" -d "$TMP/whl"
+    dylib_from "$TMP/whl"
+elif command -v uv >/dev/null 2>&1; then
+    # uv уже умеет ходить на настроенное зеркало PyPI и разбирать wheel.
+    uv pip install --quiet --target "$TMP/py" --no-deps "onnxruntime==$VERSION"
+    dylib_from "$TMP/py"
+else
     URL="$(curl -fsSL --retry 3 --retry-delay 2 "https://pypi.org/pypi/onnxruntime/$VERSION/json" \
       | jq -r '.urls[].url | select(test("macosx") and test("arm64|universal2"))' \
       | head -n 1)"
-fi
-if [[ -z "$URL" ]]; then
-    echo "❌ Не найден macOS arm64 wheel onnxruntime $VERSION." >&2
-    echo "   Задайте URL вручную: ONNXRUNTIME_WHEEL_URL=https://.../onnxruntime-*.whl $0" >&2
-    echo "   Либо скопируйте dylib из установленного Python-пакета:" >&2
-    echo "     cp \$(python -c 'import onnxruntime,pathlib;print(pathlib.Path(onnxruntime.__file__).parent/\"capi/libonnxruntime.1.32.0.dylib\")') \\" >&2
-    echo "        third_party/onnxruntime/libonnxruntime.1.dylib" >&2
-    exit 1
+    if [[ -z "$URL" ]]; then
+        echo "❌ Не найден macOS arm64 wheel onnxruntime $VERSION." >&2
+        echo "   Поставьте uv или задайте ONNXRUNTIME_WHEEL_URL." >&2
+        echo "   Либо скопируйте dylib из установленного Python-пакета:" >&2
+        echo "     cp <venv>/lib/python*/site-packages/onnxruntime/capi/libonnxruntime.1.32.0.dylib \\" >&2
+        echo "        third_party/onnxruntime/libonnxruntime.1.dylib" >&2
+        exit 1
+    fi
+    curl -L --fail --silent --show-error -o "$TMP/ort.whl" "$URL"
+    unzip -q "$TMP/ort.whl" -d "$TMP/whl"
+    dylib_from "$TMP/whl"
 fi
 
-echo "==> ONNX Runtime $VERSION: $URL"
-TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
-curl -L --fail --silent --show-error -o "$TMP/ort.whl" "$URL"
-unzip -q "$TMP/ort.whl" -d "$TMP/whl"
-cp "$TMP"/whl/onnxruntime/capi/libonnxruntime.*.dylib "$DEST/libonnxruntime.1.dylib"
 echo "==> Готово: $DEST/libonnxruntime.1.dylib"
 if [[ ! -f "${GOLOSYAKA_ONNXRUNTIME_DIR:-/opt/homebrew}/include/onnxruntime/onnxruntime_cxx_api.h" ]]; then
     echo "⚠️  Заголовки ONNX Runtime не найдены. Установите: brew install onnxruntime"
