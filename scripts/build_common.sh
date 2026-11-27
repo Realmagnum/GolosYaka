@@ -80,6 +80,45 @@ compile_binary() {
     echo "==> Бинарник: $(file -b "$output")"
 }
 
+# stage_gigaam4 <resources-dir>
+# Собирает gigaam4-cli (arm64) и кладёт модель GigaAM v4 в Resources/gigaam4.
+# Пропускается, если исходники, ассеты или ONNX Runtime недоступны, — приложение
+# тогда работает на GigaAM v3.
+stage_gigaam4() {
+    local resources="$1"
+    local src="$ROOT/GolosYaka/gigaam4-src"
+    local assets="${GOLOSYAKA_GIGAAM4_ASSETS:-$ROOT/GolosYaka/gigaam4}"
+    local ort="${GOLOSYAKA_ONNXRUNTIME_DIR:-/opt/homebrew}"
+    local ort_lib="${GOLOSYAKA_ONNXRUNTIME_LIB:-$ROOT/third_party/onnxruntime/libonnxruntime.1.dylib}"
+
+    if [[ ! -f "$src/gigaam4.cpp" || ! -f "$assets/encoder.onnx" || ! -f "$ort/include/onnxruntime/onnxruntime_cxx_api.h" || ! -f "$ort_lib" ]]; then
+        echo "⚠️  GigaAM v4: ассеты или ONNX Runtime не найдены — helper не собран."
+        echo "    Ожидались: $assets/encoder.onnx и $ort/include/onnxruntime."
+        return 0
+    fi
+
+    local sdk
+    sdk="$(xcrun --show-sdk-path)"
+    echo "==> Сборка gigaam4-cli (arm64, ONNX Runtime из $ort)..."
+    clang++ -std=c++17 -O2 -arch arm64 -mmacosx-version-min=14.0 \
+        -isysroot "$sdk" -isystem "$sdk/usr/include/c++/v1" \
+        -I"$ort/include/onnxruntime" -I"$ort/include" \
+        "$src/gigaam4.cpp" "$src/gigaam4_cli.cpp" \
+        -o "$resources/gigaam4-cli" \
+        "$ort_lib" -framework Accelerate \
+        -Wl,-rpath,@executable_path
+    local ort_id
+    ort_id="$(otool -D "$ort_lib" | tail -n 1)"
+    if [[ "$ort_id" != "@rpath/libonnxruntime.1.dylib" ]]; then
+        install_name_tool -change "$ort_id" "@rpath/libonnxruntime.1.dylib" "$resources/gigaam4-cli" || true
+    fi
+
+    echo "==> Копирование модели GigaAM v4..."
+    mkdir -p "$resources/gigaam4"
+    rsync -a --exclude '.DS_Store' "$assets"/ "$resources/gigaam4"/
+    cp "$ort_lib" "$resources/libonnxruntime.1.dylib"
+}
+
 # enforce_no_symlinks <bundle-path>
 enforce_no_symlinks() {
     local bundle="$1"
@@ -142,6 +181,8 @@ stage_bundle() {
         cp "$icon_src" "$resources/AppLogo.png"
         rm -f "$resources/Assets.car"
     fi
+
+    stage_gigaam4 "$resources"
 
     python3 "$ROOT/scripts/generate_localizations.py" \
         --xcstrings "$ROOT/GolosYaka/Localizable.xcstrings" \

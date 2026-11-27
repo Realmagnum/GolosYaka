@@ -1441,17 +1441,32 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
             return runRemoteOpenAITranscription(wavURL: wavURL, endpoint: url, model: model)
         }
 
-        // 2. Встроенная модель GigaAM через transcribe-cli
+        // 2. Встроенные модели GigaAM: v4 (gigaam4-cli) и v3 (transcribe-cli)
         if model.isBundled {
-            guard let cliPath = Bundle.main.path(forResource: "transcribe-cli", ofType: nil),
-                  let modelPath = Bundle.main.path(forResource: model.fileName, ofType: "gguf") else {
-                AppLogger.shared.error("Recognition", "transcribe-cli или встроенная модель не найдены в бандле")
-                return ("", [])
-            }
             let clamped = Self.clampSilences(wavURL: wavURL)
             let effectiveWavURL = clamped?.url ?? wavURL
-            let output = runCLIProcess(cliPath, arguments: ["-m", modelPath, "--timestamps", "word", effectiveWavURL.path])
-            var rawWords = parseGigaAMTokens(output)
+            let output: String
+            if model.inferenceType == .bundledGiga4 {
+                guard let cliPath = Bundle.main.path(forResource: "gigaam4-cli", ofType: nil),
+                      let resources = Bundle.main.resourceURL else {
+                    AppLogger.shared.error("Recognition", "gigaam4-cli не найден в бандле")
+                    return ("", [])
+                }
+                let modelDir = resources.appendingPathComponent(model.fileName).path
+                guard FileManager.default.fileExists(atPath: modelDir) else {
+                    AppLogger.shared.error("Recognition", "Модель GigaAM v4 не найдена в бандле", details: modelDir)
+                    return ("", [])
+                }
+                output = runCLIProcess(cliPath, arguments: ["-m", modelDir, "--timestamps", "word", effectiveWavURL.path])
+            } else {
+                guard let cliPath = Bundle.main.path(forResource: "transcribe-cli", ofType: nil),
+                      let modelPath = Bundle.main.path(forResource: model.fileName, ofType: "gguf") else {
+                    AppLogger.shared.error("Recognition", "transcribe-cli или встроенная модель не найдены в бандле")
+                    return ("", [])
+                }
+                output = runCLIProcess(cliPath, arguments: ["-m", modelPath, "--timestamps", "word", effectiveWavURL.path])
+            }
+            var rawWords = Self.parseGigaAMTokens(output)
             if let clamped {
                 rawWords = rawWords.map { w in
                     TimedWord(
@@ -1635,7 +1650,7 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
         return words
     }
 
-    private func parseGigaAMTokens(_ output: String) -> [TimedWord] {
+    static func parseGigaAMTokens(_ output: String) -> [TimedWord] {
         var words: [TimedWord] = []
         var currentText = ""
         var wordStart = -1.0

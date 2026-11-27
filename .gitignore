@@ -12,3 +12,16 @@ whisper-cli
 ffmpeg
 GolosYaka/whisper-cli
 GolosYaka/ffmpeg
+GolosYaka/gigaam4-cli
+GolosYaka/gigaam4/encoder.onnx
+GolosYaka/gigaam4/*.bin
+research/models/
+research/onnx_v4_fc*/
+research/runtime_assets/encoder.onnx
+research/runtime_assets/*.bin
+research/.venv/
+research/samples/
+research/bench/
+
+third_party/onnxruntime/*.dylib
+research/assets_fp32/

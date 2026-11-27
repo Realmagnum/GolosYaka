@@ -73,6 +73,9 @@ struct GolosYakaApp: App {
     init() {
         KeyStore.preloadAllIfNeeded()
         LanguageSettings.shared.apply(notify: false)
+        // Каталог моделей инициализируется на старте: здесь же выполняется
+        // однократный переход с GigaAM v3 на v4.
+        _ = ModelStore.shared
     }
     
     var body: some Scene {

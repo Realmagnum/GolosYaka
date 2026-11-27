@@ -1,0 +1,1501 @@
+{
+  "total": {
+    "items": 1161,
+    "canonical_v3": 43,
+    "canonical_v4": 102,
+    "bad_v3": 284,
+    "bad_v4": 180,
+    "items_with_bad_v3": 270,
+    "items_with_bad_v4": 174,
+    "fixed_events": 51,
+    "regressed_events": 13
+  },
+  "per_term": [
+    {
+      "term": "OpenCode",
+      "items": 25,
+      "v3": 0,
+      "v4": 9,
+      "bad_v3": 25,
+      "bad_v4": 6,
+      "items_v3_bad": 24,
+      "items_v4_bad": 6,
+      "delta": 9,
+      "bad_delta": 19
+    },
+    {
+      "term": "VLAN",
+      "items": 26,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 30,
+      "bad_v4": 20,
+      "items_v3_bad": 26,
+      "items_v4_bad": 18,
+      "delta": 0,
+      "bad_delta": 10
+    },
+    {
+      "term": "DHCP",
+      "items": 16,
+      "v3": 0,
+      "v4": 14,
+      "bad_v3": 8,
+      "bad_v4": 0,
+      "items_v3_bad": 8,
+      "items_v4_bad": 0,
+      "delta": 14,
+      "bad_delta": 8
+    },
+    {
+      "term": "DGS-3130",
+      "items": 3,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 4,
+      "bad_v4": 0,
+      "items_v3_bad": 3,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 4
+    },
+    {
+      "term": "DHCP-сервер",
+      "items": 3,
+      "v3": 0,
+      "v4": 2,
+      "bad_v3": 3,
+      "bad_v4": 0,
+      "items_v3_bad": 2,
+      "items_v4_bad": 0,
+      "delta": 2,
+      "bad_delta": 3
+    },
+    {
+      "term": "DeepSeek",
+      "items": 3,
+      "v3": 0,
+      "v4": 2,
+      "bad_v3": 3,
+      "bad_v4": 0,
+      "items_v3_bad": 3,
+      "items_v4_bad": 0,
+      "delta": 2,
+      "bad_delta": 3
+    },
+    {
+      "term": "sidebar",
+      "items": 6,
+      "v3": 0,
+      "v4": 1,
+      "bad_v3": 5,
+      "bad_v4": 2,
+      "items_v3_bad": 5,
+      "items_v4_bad": 2,
+      "delta": 1,
+      "bad_delta": 3
+    },
+    {
+      "term": "prompt",
+      "items": 28,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 30,
+      "bad_v4": 27,
+      "items_v3_bad": 28,
+      "items_v4_bad": 25,
+      "delta": 0,
+      "bad_delta": 3
+    },
+    {
+      "term": "Docker",
+      "items": 3,
+      "v3": 0,
+      "v4": 3,
+      "bad_v3": 2,
+      "bad_v4": 0,
+      "items_v3_bad": 2,
+      "items_v4_bad": 0,
+      "delta": 3,
+      "bad_delta": 2
+    },
+    {
+      "term": "Light",
+      "items": 1,
+      "v3": 0,
+      "v4": 2,
+      "bad_v3": 2,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 2,
+      "bad_delta": 2
+    },
+    {
+      "term": "DHCP-сервера",
+      "items": 3,
+      "v3": 0,
+      "v4": 2,
+      "bad_v3": 2,
+      "bad_v4": 0,
+      "items_v3_bad": 2,
+      "items_v4_bad": 0,
+      "delta": 2,
+      "bad_delta": 2
+    },
+    {
+      "term": "Llama",
+      "items": 2,
+      "v3": 0,
+      "v4": 1,
+      "bad_v3": 2,
+      "bad_v4": 0,
+      "items_v3_bad": 2,
+      "items_v4_bad": 0,
+      "delta": 1,
+      "bad_delta": 2
+    },
+    {
+      "term": "Zabbix",
+      "items": 2,
+      "v3": 0,
+      "v4": 1,
+      "bad_v3": 2,
+      "bad_v4": 0,
+      "items_v3_bad": 2,
+      "items_v4_bad": 0,
+      "delta": 1,
+      "bad_delta": 2
+    },
+    {
+      "term": "Ollama",
+      "items": 1,
+      "v3": 0,
+      "v4": 1,
+      "bad_v3": 2,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 1,
+      "bad_delta": 2
+    },
+    {
+      "term": "merge",
+      "items": 2,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 2,
+      "bad_v4": 0,
+      "items_v3_bad": 2,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 2
+    },
+    {
+      "term": "MAC-адресов",
+      "items": 2,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 2,
+      "bad_v4": 0,
+      "items_v3_bad": 2,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 2
+    },
+    {
+      "term": "MIS",
+      "items": 2,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 2,
+      "bad_v4": 0,
+      "items_v3_bad": 2,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 2
+    },
+    {
+      "term": "skills",
+      "items": 7,
+      "v3": 1,
+      "v4": 1,
+      "bad_v3": 6,
+      "bad_v4": 4,
+      "items_v3_bad": 6,
+      "items_v4_bad": 4,
+      "delta": 0,
+      "bad_delta": 2
+    },
+    {
+      "term": "SNMP",
+      "items": 2,
+      "v3": 2,
+      "v4": 0,
+      "bad_v3": 2,
+      "bad_v4": 0,
+      "items_v3_bad": 2,
+      "items_v4_bad": 0,
+      "delta": -2,
+      "bad_delta": 2
+    },
+    {
+      "term": "NetBox",
+      "items": 8,
+      "v3": 9,
+      "v4": 6,
+      "bad_v3": 10,
+      "bad_v4": 8,
+      "items_v3_bad": 8,
+      "items_v4_bad": 7,
+      "delta": -3,
+      "bad_delta": 2
+    },
+    {
+      "term": "SSH",
+      "items": 5,
+      "v3": 1,
+      "v4": 5,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 4,
+      "bad_delta": 1
+    },
+    {
+      "term": "Hindsight",
+      "items": 4,
+      "v3": 0,
+      "v4": 3,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 3,
+      "bad_delta": 1
+    },
+    {
+      "term": "server",
+      "items": 4,
+      "v3": 1,
+      "v4": 3,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 2,
+      "bad_delta": 1
+    },
+    {
+      "term": "Qwen",
+      "items": 2,
+      "v3": 0,
+      "v4": 2,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 2,
+      "bad_delta": 1
+    },
+    {
+      "term": "ЛДК",
+      "items": 6,
+      "v3": 4,
+      "v4": 6,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 2,
+      "bad_delta": 1
+    },
+    {
+      "term": "development",
+      "items": 1,
+      "v3": 0,
+      "v4": 2,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 2,
+      "bad_delta": 1
+    },
+    {
+      "term": "remote",
+      "items": 4,
+      "v3": 0,
+      "v4": 2,
+      "bad_v3": 3,
+      "bad_v4": 2,
+      "items_v3_bad": 3,
+      "items_v4_bad": 2,
+      "delta": 2,
+      "bad_delta": 1
+    },
+    {
+      "term": "README",
+      "items": 2,
+      "v3": 1,
+      "v4": 3,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 2,
+      "bad_delta": 1
+    },
+    {
+      "term": "WireGuard",
+      "items": 2,
+      "v3": 0,
+      "v4": 2,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 2,
+      "bad_delta": 1
+    },
+    {
+      "term": "Playwright",
+      "items": 2,
+      "v3": 0,
+      "v4": 2,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 2,
+      "bad_delta": 1
+    },
+    {
+      "term": "LDAP",
+      "items": 1,
+      "v3": 0,
+      "v4": 1,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 1,
+      "bad_delta": 1
+    },
+    {
+      "term": "Home",
+      "items": 1,
+      "v3": 0,
+      "v4": 1,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 1,
+      "bad_delta": 1
+    },
+    {
+      "term": "reset",
+      "items": 1,
+      "v3": 0,
+      "v4": 1,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 1,
+      "bad_delta": 1
+    },
+    {
+      "term": "Dark",
+      "items": 1,
+      "v3": 0,
+      "v4": 1,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 1,
+      "bad_delta": 1
+    },
+    {
+      "term": "Kea",
+      "items": 3,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 3,
+      "bad_v4": 2,
+      "items_v3_bad": 3,
+      "items_v4_bad": 2,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "Classic",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "GigaAM3-сервер",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "management",
+      "items": 2,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 2,
+      "bad_v4": 1,
+      "items_v3_bad": 2,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "DSKServADM",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "MGMT-портов",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "MAC-адресам",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "access",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "access VLAN",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "Dockerfile",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "tag",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "MS AD",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "open-source",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "VLAN-сегментах",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "async",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "в playbooks",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "Syslog",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "Rust",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "Erlang",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "`mail.ru`",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "Failover",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "Build",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "VoIP",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 1
+    },
+    {
+      "term": "upstream",
+      "items": 2,
+      "v3": 1,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": -1,
+      "bad_delta": 1
+    },
+    {
+      "term": "gateway",
+      "items": 5,
+      "v3": 4,
+      "v4": 1,
+      "bad_v3": 1,
+      "bad_v4": 0,
+      "items_v3_bad": 1,
+      "items_v4_bad": 0,
+      "delta": -3,
+      "bad_delta": 1
+    },
+    {
+      "term": "Linux",
+      "items": 5,
+      "v3": 4,
+      "v4": 6,
+      "bad_v3": 6,
+      "bad_v4": 6,
+      "items_v3_bad": 5,
+      "items_v4_bad": 5,
+      "delta": 2,
+      "bad_delta": 0
+    },
+    {
+      "term": "Tailscale",
+      "items": 4,
+      "v3": 0,
+      "v4": 2,
+      "bad_v3": 2,
+      "bad_v4": 2,
+      "items_v3_bad": 2,
+      "items_v4_bad": 2,
+      "delta": 2,
+      "bad_delta": 0
+    },
+    {
+      "term": "LLM",
+      "items": 2,
+      "v3": 0,
+      "v4": 2,
+      "bad_v3": 0,
+      "bad_v4": 0,
+      "items_v3_bad": 0,
+      "items_v4_bad": 0,
+      "delta": 2,
+      "bad_delta": 0
+    },
+    {
+      "term": "AGENTS",
+      "items": 1,
+      "v3": 0,
+      "v4": 1,
+      "bad_v3": 0,
+      "bad_v4": 0,
+      "items_v3_bad": 0,
+      "items_v4_bad": 0,
+      "delta": 1,
+      "bad_delta": 0
+    },
+    {
+      "term": "MAC-адреса",
+      "items": 11,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 11,
+      "bad_v4": 11,
+      "items_v3_bad": 11,
+      "items_v4_bad": 11,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "MAC-адрес",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "Kaspersky",
+      "items": 3,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 3,
+      "bad_v4": 3,
+      "items_v3_bad": 3,
+      "items_v4_bad": 3,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "HTTP",
+      "items": 1,
+      "v3": 1,
+      "v4": 1,
+      "bad_v3": 0,
+      "bad_v4": 0,
+      "items_v3_bad": 0,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "npm",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "Strata",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "macOS",
+      "items": 3,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 2,
+      "bad_v4": 2,
+      "items_v3_bad": 2,
+      "items_v4_bad": 2,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "вариант с VLAN",
+      "items": 3,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 2,
+      "bad_v4": 2,
+      "items_v3_bad": 2,
+      "items_v4_bad": 2,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "LIS",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "LAN",
+      "items": 2,
+      "v3": 1,
+      "v4": 1,
+      "bad_v3": 0,
+      "bad_v4": 0,
+      "items_v3_bad": 0,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "CLI",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "Coddy",
+      "items": 2,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 2,
+      "bad_v4": 2,
+      "items_v3_bad": 2,
+      "items_v4_bad": 2,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "KMS-активации",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "Agent'у",
+      "items": 3,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 3,
+      "bad_v4": 3,
+      "items_v3_bad": 3,
+      "items_v4_bad": 3,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "skill",
+      "items": 4,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 4,
+      "bad_v4": 4,
+      "items_v3_bad": 4,
+      "items_v4_bad": 4,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "DNS-серверы",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "DNS-сервера",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "DNS-имени",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "у Kaspersky",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "Swift",
+      "items": 1,
+      "v3": 1,
+      "v4": 1,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "Dashboard",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "Swarm",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "Assistant",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "CDP",
+      "items": 1,
+      "v3": 1,
+      "v4": 1,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "symlink",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "Docker-контейнере",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 1,
+      "bad_v4": 1,
+      "items_v3_bad": 1,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "IP-адресов",
+      "items": 2,
+      "v3": 2,
+      "v4": 2,
+      "bad_v3": 0,
+      "bad_v4": 0,
+      "items_v3_bad": 0,
+      "items_v4_bad": 0,
+      "delta": 0,
+      "bad_delta": 0
+    },
+    {
+      "term": "BB",
+      "items": 1,
+      "v3": 1,
+      "v4": 0,
+      "bad_v3": 0,
+      "bad_v4": 0,
+      "items_v3_bad": 0,
+      "items_v4_bad": 0,
+      "delta": -1,
+      "bad_delta": 0
+    },
+    {
+      "term": "Eltex",
+      "items": 4,
+      "v3": 1,
+      "v4": 0,
+      "bad_v3": 2,
+      "bad_v4": 2,
+      "items_v3_bad": 2,
+      "items_v4_bad": 2,
+      "delta": -1,
+      "bad_delta": 0
+    },
+    {
+      "term": "harness",
+      "items": 1,
+      "v3": 1,
+      "v4": 0,
+      "bad_v3": 0,
+      "bad_v4": 0,
+      "items_v3_bad": 0,
+      "items_v4_bad": 0,
+      "delta": -1,
+      "bad_delta": 0
+    },
+    {
+      "term": "ACL",
+      "items": 1,
+      "v3": 1,
+      "v4": 0,
+      "bad_v3": 0,
+      "bad_v4": 0,
+      "items_v3_bad": 0,
+      "items_v4_bad": 0,
+      "delta": -1,
+      "bad_delta": 0
+    },
+    {
+      "term": "Proxy",
+      "items": 4,
+      "v3": 3,
+      "v4": 1,
+      "bad_v3": 0,
+      "bad_v4": 0,
+      "items_v3_bad": 0,
+      "items_v4_bad": 0,
+      "delta": -2,
+      "bad_delta": 0
+    },
+    {
+      "term": "GitHub",
+      "items": 7,
+      "v3": 0,
+      "v4": 4,
+      "bad_v3": 6,
+      "bad_v4": 7,
+      "items_v3_bad": 6,
+      "items_v4_bad": 7,
+      "delta": 4,
+      "bad_delta": -1
+    },
+    {
+      "term": "worktree",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 0,
+      "bad_v4": 1,
+      "items_v3_bad": 0,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": -1
+    },
+    {
+      "term": "timeout",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 0,
+      "bad_v4": 1,
+      "items_v3_bad": 0,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": -1
+    },
+    {
+      "term": "Vantage",
+      "items": 1,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 0,
+      "bad_v4": 1,
+      "items_v3_bad": 0,
+      "items_v4_bad": 1,
+      "delta": 0,
+      "bad_delta": -1
+    },
+    {
+      "term": "CPU",
+      "items": 1,
+      "v3": 1,
+      "v4": 0,
+      "bad_v3": 0,
+      "bad_v4": 1,
+      "items_v3_bad": 0,
+      "items_v4_bad": 1,
+      "delta": -1,
+      "bad_delta": -1
+    },
+    {
+      "term": "Agent",
+      "items": 20,
+      "v3": 1,
+      "v4": 0,
+      "bad_v3": 17,
+      "bad_v4": 20,
+      "items_v3_bad": 17,
+      "items_v4_bad": 20,
+      "delta": -1,
+      "bad_delta": -3
+    },
+    {
+      "term": "Hermes",
+      "items": 24,
+      "v3": 0,
+      "v4": 0,
+      "bad_v3": 19,
+      "bad_v4": 23,
+      "items_v3_bad": 19,
+      "items_v4_bad": 23,
+      "delta": 0,
+      "bad_delta": -4
+    }
+  ],
+  "fixed_examples": [
+    {
+      "id": "F40A39F7-398F-44EE-BA67-446C38F382D4",
+      "term": "LDAP",
+      "v3": "А как вообще должен выглядеть механизм синхронизации контактов из контроллера домена из ЛДАП?",
+      "v4": "А как вообще должен выглядеть механизм синхронизации контактов из контроллера домена из LDAP?"
+    },
+    {
+      "id": "D03282AA-7D59-4875-9152-2F38F36FE9C5",
+      "term": "GitHub",
+      "v3": "Проверка записи Classiak Gethab Kserver.",
+      "v4": "Проверка записи колосяка GitHub Gigaem Server."
+    },
+    {
+      "id": "D03282AA-7D59-4875-9152-2F38F36FE9C5",
+      "term": "server",
+      "v3": "Проверка записи Classiak Gethab Kserver.",
+      "v4": "Проверка записи колосяка GitHub Gigaem Server."
+    },
+    {
+      "id": "0493C1A7-B8ED-4309-9C86-DE33121A5B61",
+      "term": "Home",
+      "v3": "Пульсации остались, и значок в самом левом углу над иконкой Хом тоже остался.",
+      "v4": "Пульсации остались. И значок в самом левом углу над иконкой Home тоже остался."
+    },
+    {
+      "id": "CECBE26C-EED8-4A1B-B3F9-1FE934FF1D29",
+      "term": "GitHub",
+      "v3": "Приложение Голосяка — это моё приложение, а ссылка на гитхаб, на GigM-сервер — это чужое, чужие наработки. Вопрос однозначный: какие из наработок из сервера полезны для приложения?",
+      "v4": "Приложение \"Голосяк\" — это моё приложение, а ссылка на GitHub, на ГигаМсервер — это чужое, чужие наработки. Вопрос однозначный: какие из наработки из сервера полезны для приложения?"
+    },
+    {
+      "id": "A8C2FA62-C4E6-4FD4-90C6-2AA0094585AA",
+      "term": "OpenCode",
+      "v3": "Не вижу, чтобы работала синхронизация. Я отправляю сообщение из ББ в сессии, пишу ответ в этой же сессии уже из Open Code, и в BB ничего не появляется.",
+      "v4": "Не вижу, чтобы работала синхронизация. Я отправляю сообщение из ББ в сессии, пишу ответ в этой же сессии уже из OpenCode, и в ББ ничего не появляется."
+    },
+    {
+      "id": "916FA260-0E09-423F-A24E-6B1689ED9A87",
+      "term": "Qwen",
+      "v3": "Поищи аналогичный подход для модели Qen Flash Next с возможностью эксплуатации вместе с квантовыми моделями. В частности Q3, в крайнем случае, Q4, или.",
+      "v4": "Поищи аналогичный подход для модели Qwen Flash Next с возможностью эксплуатации вместе с квантованными моделями, в частности Q3, в крайнем случае Q4 или UD Q4."
+    },
+    {
+      "id": "51297803-5088-4D6C-AFF4-83857DA9E708",
+      "term": "ЛДК",
+      "v3": "С ним работают как из ЛТК, так и из АПК-корпус.",
+      "v4": "С ним работают как и из ЛДК, так и из АПК Корпус."
+    },
+    {
+      "id": "C88DB1E1-EE21-4EE7-9A63-A81DFF186A5D",
+      "term": "reset",
+      "v3": "Игнорирую, что единственный рабочий путь — это физическая кнопка рейсет. Попробуй взломать эту камеру для либо его сброса, либо для изменения пароля, либо чтобы его узнать.",
+      "v4": "Игнорирую, что единственный рабочий путь — это физическая кнопка Reset. Попробуй взломать эту камеру для либо его её сброса, либо для изменения пароля, либо чтобы его узнать."
+    },
+    {
+      "id": "E0F7538B-CD77-460C-9E51-596BA595972F",
+      "term": "Light",
+      "v3": "Надо учесть вероятность того, что будет включён режим лайт. Сейчас всё разрабатывается под режим дарк. Режиме лайт нужно изменять в соответствии с Инвертировать.",
+      "v4": "Надо учесть вероятность того, что будет включён режим Light. Сейчас всё разрабатывается под режим Dark. В режиме light нужно изменять в соответствии с инвертировать."
+    },
+    {
+      "id": "E0F7538B-CD77-460C-9E51-596BA595972F",
+      "term": "Dark",
+      "v3": "Надо учесть вероятность того, что будет включён режим лайт. Сейчас всё разрабатывается под режим дарк. Режиме лайт нужно изменять в соответствии с Инвертировать.",
+      "v4": "Надо учесть вероятность того, что будет включён режим Light. Сейчас всё разрабатывается под режим Dark. В режиме light нужно изменять в соответствии с инвертировать."
+    },
+    {
+      "id": "C0BCA0A5-175D-4A44-909F-338BE13CC3F3",
+      "term": "NetBox",
+      "v3": "Пройдись по сущностям в Netbox, оцени, какие не добавлены изменения в нашей сети: IP-адреса, вланы, подсети, сервера.",
+      "v4": "Пройдись по сущностям в NetBox, оцени, какие не добавлены изменения в нашей сети: IP-адреса, вланы, подсети, сервера."
+    },
+    {
+      "id": "80307133-CC3D-4830-B39A-A799FEB6F63C",
+      "term": "Linux",
+      "v3": "Насколько я понял, включена защита дополнительная от Astra Linux, поэтому без локального пароля локального администратора Astradmin обновить не получится.",
+      "v4": "Насколько я понял, включена защита дополнительная от Astra Linux, поэтому без локального пароль локального администратора Астра Админ обновить не получится."
+    },
+    {
+      "id": "810A7BCF-E348-4021-B3CE-C8345F1BD223",
+      "term": "Llama",
+      "v3": "Для плагина Lama Swab перенеси иконку из сайт-бара вниз наверх, рядом с иконкой часов плагина.",
+      "v4": "Для плагина Llama Swap перенеси иконку из сайдбара внизу наверх рядом с иконкой часов плагина."
+    },
+    {
+      "id": "D45F69B9-B2B1-4406-90DC-C3A8D5FEFAF0",
+      "term": "Linux",
+      "v3": "Собери актуальную информацию по установленной версии Linux Astra Linux. Какая версия установлена? Есть ли обновления? Опиши, каким образом происходит обновление.",
+      "v4": "Собери актуальную информацию по установленной версии Linux Astra Linux. Какая версия установлена? Есть ли обновление? Опиши, каким образом происходит обновление."
+    },
+    {
+      "id": "BA0DC20A-3A81-455A-B0CB-8F75C17D8F28",
+      "term": "Linux",
+      "v3": "Сравни и оцени преимущества использования Центра управления Касперского на базе Windows либо же на базе Linux.",
+      "v4": "Сравни и оцени преимущества использования Центра управления Касперского на базе Windows либо же на базе Linux."
+    },
+    {
+      "id": "06F29F63-CF60-4F63-A9E3-B28C92216052",
+      "term": "OpenCode",
+      "v3": "Я предполагаю, что это недоработка того плагина Open Code, который используется для доступа к этой подписке и к этой модели. Перепроверь.",
+      "v4": "Я предполагаю, что это недоработка того плагина OpenCode, который используется для доступа к этой подписке и к этой модели. Перепроверь."
+    },
+    {
+      "id": "BA776A9E-D706-482B-B0DE-E04016300E21",
+      "term": "OpenCode",
+      "v3": "А ты точно сравниваешь свежий Open Cod Verso за последний месяц с аналогичным OhM?",
+      "v4": "А ты точно сравниваешь свежий OpenCode версии 2 за последний месяц с аналогичным Ohm IP?"
+    },
+    {
+      "id": "9973EBD5-7D05-426C-944E-12340238AC5D",
+      "term": "OpenCode",
+      "v3": "Пользователь Open Cod больше года решил уйти на Harness Oh MiP.",
+      "v4": "Пользователь OpenCode больше года решил уйти на харнес ох майпи."
+    },
+    {
+      "id": "ACF8C6D3-F22C-44D8-90E9-1542B9136A6C",
+      "term": "DeepSeek",
+      "v3": "Мой приоритет такой, что мне достаточно для работы моделей класса Deep Sick 4.1 Flash. Мне главное получить максимум возможного за деньги не более, чем $10—15.",
+      "v4": "Мой приоритет такой, что мне достаточно для работы модели класса DeepSeek 4:1 Flash. Мне главное получить максимум возможного за деньги не более чем 10-15 долларов."
+    },
+    {
+      "id": "6F34EFE8-4F73-466A-AA8B-E24947676BC9",
+      "term": "DHCP",
+      "v3": "Мог полноценно управлять настройками DCP-сервера, чтобы не прибегать к редактированию конфигурационных файлов.",
+      "v4": "Мог полноценно управлять настройками DHCP-сервера, чтобы не прибегать к редактированию конфигурационных файлов."
+    },
+    {
+      "id": "6F34EFE8-4F73-466A-AA8B-E24947676BC9",
+      "term": "DHCP-сервера",
+      "v3": "Мог полноценно управлять настройками DCP-сервера, чтобы не прибегать к редактированию конфигурационных файлов.",
+      "v4": "Мог полноценно управлять настройками DHCP-сервера, чтобы не прибегать к редактированию конфигурационных файлов."
+    },
+    {
+      "id": "6F34EFE8-4F73-466A-AA8B-E24947676BC9",
+      "term": "DHCP",
+      "v3": "Мог полноценно управлять настройками DCP-сервера, чтобы не прибегать к редактированию конфигурационных файлов.",
+      "v4": "Мог полноценно управлять настройками DHCP-сервера, чтобы не прибегать к редактированию конфигурационных файлов."
+    },
+    {
+      "id": "2D17D16E-DE10-44B2-81D1-91E66D157325",
+      "term": "Docker",
+      "v3": "Поэтому вопрос больше практический на данный момент, дополнение к сказанному. Где и как лучше развернуть этого агента? Мне сделать LX-контейнер или же просто контейнер в существующем докере, или же делать отдельную виртуалку?",
+      "v4": "Этот вопрос больше практически на данный момент дополнение к сказанному: где и как лучше развернуть этого агента? Мне сделать контейнер или же просто контейнер в существующем Docker, или же делать отдельную виртуалку?"
+    },
+    {
+      "id": "288A99B8-0780-41E3-B680-83A5291B3E18",
+      "term": "OpenCode",
+      "v3": "Сравни с подпиской Open Cote Go, где тоже предлагается $60 на тот же самый Dipsik 4.1 Flash.",
+      "v4": "Сравни с подпиской OpenCode Go, где тоже предлагается 60 долларов на тот же самый DipSick 4.1 Flash."
+    },
+    {
+      "id": "FE2D38FD-9A2E-4753-89C4-2351131A5719",
+      "term": "Swift",
+      "v3": "Приложении написано на языке Swift. Оцени плюсы и минусы переписать приложение на RAST.",
+      "v4": "Приложение написано на языке Swift. Оцени плюсы и минусы переписать приложение на раст."
+    },
+    {
+      "id": "8F354CE9-9A3C-433F-98E6-2F16830D1C89",
+      "term": "development",
+      "v3": "А как вообще этот принцип соотносится с современными методами разработки спекрайвинг девелопмент тот же самый Behaver Driveropment ну и в целом разработки с использованием агентов.",
+      "v4": "А как вообще этот принцип соотносится с современными методами разработки spec driving development — тот же самый behavior driver development, ну и в целом разработки с использованием ИИ-агентов."
+    },
+    {
+      "id": "91B77995-C563-4F73-81D3-4F9A302E05EA",
+      "term": "NetBox",
+      "v3": "Давай проверим список слов, которые распознаются Hineside, Oldwarden, Alamama CP, Netbox, LD Side Bar Cubernetis, remout, гithab CPU, Tall Skale",
+      "v4": "Давай проверим список слов, которые распознаются: Hindsight, Allama, Allama CPP, netbox, l dip, sidebar kubect, remote github цпу tailscale."
+    },
+    {
+      "id": "91B77995-C563-4F73-81D3-4F9A302E05EA",
+      "term": "sidebar",
+      "v3": "Давай проверим список слов, которые распознаются Hineside, Oldwarden, Alamama CP, Netbox, LD Side Bar Cubernetis, remout, гithab CPU, Tall Skale",
+      "v4": "Давай проверим список слов, которые распознаются: Hindsight, Allama, Allama CPP, netbox, l dip, sidebar kubect, remote github цпу tailscale."
+    },
+    {
+      "id": "91B77995-C563-4F73-81D3-4F9A302E05EA",
+      "term": "remote",
+      "v3": "Давай проверим список слов, которые распознаются Hineside, Oldwarden, Alamama CP, Netbox, LD Side Bar Cubernetis, remout, гithab CPU, Tall Skale",
+      "v4": "Давай проверим список слов, которые распознаются: Hindsight, Allama, Allama CPP, netbox, l dip, sidebar kubect, remote github цпу tailscale."
+    }
+  ],
+  "regressed_examples": [
+    {
+      "id": "C0BCA0A5-175D-4A44-909F-338BE13CC3F3",
+      "term": "NetBox",
+      "v3": "Пройдись по сущностям в Netbox, оцени, какие не добавлены изменения в нашей сети: IP-адреса, вланы, подсети, сервера.",
+      "v4": "Пройдись по сущностям в NetBox, оцени, какие не добавлены изменения в нашей сети: IP-адреса, вланы, подсети, сервера."
+    },
+    {
+      "id": "80307133-CC3D-4830-B39A-A799FEB6F63C",
+      "term": "Linux",
+      "v3": "Насколько я понял, включена защита дополнительная от Astra Linux, поэтому без локального пароля локального администратора Astradmin обновить не получится.",
+      "v4": "Насколько я понял, включена защита дополнительная от Astra Linux, поэтому без локального пароль локального администратора Астра Админ обновить не получится."
+    },
+    {
+      "id": "D45F69B9-B2B1-4406-90DC-C3A8D5FEFAF0",
+      "term": "Linux",
+      "v3": "Собери актуальную информацию по установленной версии Linux Astra Linux. Какая версия установлена? Есть ли обновления? Опиши, каким образом происходит обновление.",
+      "v4": "Собери актуальную информацию по установленной версии Linux Astra Linux. Какая версия установлена? Есть ли обновление? Опиши, каким образом происходит обновление."
+    },
+    {
+      "id": "BA0DC20A-3A81-455A-B0CB-8F75C17D8F28",
+      "term": "Linux",
+      "v3": "Сравни и оцени преимущества использования Центра управления Касперского на базе Windows либо же на базе Linux.",
+      "v4": "Сравни и оцени преимущества использования Центра управления Касперского на базе Windows либо же на базе Linux."
+    },
+    {
+      "id": "FE2D38FD-9A2E-4753-89C4-2351131A5719",
+      "term": "Swift",
+      "v3": "Приложении написано на языке Swift. Оцени плюсы и минусы переписать приложение на RAST.",
+      "v4": "Приложение написано на языке Swift. Оцени плюсы и минусы переписать приложение на раст."
+    },
+    {
+      "id": "91B77995-C563-4F73-81D3-4F9A302E05EA",
+      "term": "NetBox",
+      "v3": "Давай проверим список слов, которые распознаются Hineside, Oldwarden, Alamama CP, Netbox, LD Side Bar Cubernetis, remout, гithab CPU, Tall Skale",
+      "v4": "Давай проверим список слов, которые распознаются: Hindsight, Allama, Allama CPP, netbox, l dip, sidebar kubect, remote github цпу tailscale."
+    },
+    {
+      "id": "91B77995-C563-4F73-81D3-4F9A302E05EA",
+      "term": "CPU",
+      "v3": "Давай проверим список слов, которые распознаются Hineside, Oldwarden, Alamama CP, Netbox, LD Side Bar Cubernetis, remout, гithab CPU, Tall Skale",
+      "v4": "Давай проверим список слов, которые распознаются: Hindsight, Allama, Allama CPP, netbox, l dip, sidebar kubect, remote github цпу tailscale."
+    },
+    {
+      "id": "CD6B5C0E-BBAC-4610-B059-E19202CFDE60",
+      "term": "CDP",
+      "v3": "Организуй себе полноценный CDP-доступ к браузеру для управления.",
+      "v4": "Организуй себе полноценный CDP-доступ к браузеру для управления."
+    },
+    {
+      "id": "095E4399-1612-4FF0-8855-E0F33AA07306",
+      "term": "Agent",
+      "v3": "Посмотри наработки на сервере A2 и сервере SRV Test по обновлению Germes Agent. Там, по идее, есть аналогичные скиллы. Проанализируй их и сделай оптимальную компиляцию.",
+      "v4": "Посмотри наработки на сервере А два и сервере СРВ тест по обновлению Гермес Агента там по идее есть аналогичные скилы, проанализируй их и сделай оптимальную компиляцию."
+    },
+    {
+      "id": "095B6A76-C259-4685-AF01-AAFE38F1121D",
+      "term": "NetBox",
+      "v3": "Обнови сначала локально, потом проверь, что не так с Netboxом, почини его и потом уже обнови в самом Netboxе. Проверь также MCP-сервер Netbox.",
+      "v4": "Обнови сначала локально, потом проверь, что не так с NetBox. Почини его и потом уже обнови в самом Нетбоксе. Проверь также MCP-сервер NetBox."
+    },
+    {
+      "id": "3288C784-CACF-4D36-AD19-8E99B45B2352",
+      "term": "NetBox",
+      "v3": "Теперь, когда все коммутаторы найдены, пароли установлены, IP-адреса поменяны, запусти полную перепроверку мак-адресов и связанность сети, обнови всю информацию, построй схему в Netbox.",
+      "v4": "Теперь, когда все коммутаторы найдены, пароли установлены, IP-адреса поменены, запусти полную перепроверку маг-адресов и связных сети, обнови всю информацию, построй схему в NetBox."
+    },
+    {
+      "id": "6A279EB9-A071-4CB7-BD2C-ED9B926861DF",
+      "term": "NetBox",
+      "v3": "Тщательно поищи в Интернете рекомендации по настройке и эксплуатации Netbox.",
+      "v4": "Тщательно поищи в интернете рекомендации по настройке и эксплуатации NetBox."
+    },
+    {
+      "id": "830A8D7D-E71D-45D7-BD83-9BC81BAAE645",
+      "term": "NetBox",
+      "v3": "Проведи тщательный поиск в интернете по настройке и эксплуатации Netbox.",
+      "v4": "Пройди тщательный поиск в интернете по настройке эксплуатации нетбокс."
+    }
+  ]
+}

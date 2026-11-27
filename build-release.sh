@@ -81,7 +81,7 @@ while IFS= read -r -d '' tool; do
         echo "==> Подпись вложенного бинарника: $(basename "$tool")"
         codesign --force --timestamp --options runtime --sign "$IDENTITY" "$tool"
     fi
-done < <(find "$APP_PATH/Contents/Resources" -type f -perm -111 -print0)
+done < <(find "$APP_PATH/Contents/Resources" -type f \( -perm -111 -o -name "*.dylib" \) -print0)
 
 sign_bundle "$APP_PATH" "$IDENTITY" "$HARDENED"
 

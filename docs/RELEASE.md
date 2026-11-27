@@ -32,7 +32,10 @@ GOLOSYAKA_RESOURCES_DIR=/Applications/GolosYaka.app/Contents/Resources \
 ```
 
 Каталог ресурсов должен содержать: `ffmpeg`, `whisper-cli`, `transcribe-cli`,
-`gigaam.gguf`, `AppIcon.icns`, `Assets.car`. Скрипт копирует их через
+`gigaam.gguf`, `AppIcon.icns`, `Assets.car`. Для GigaAM v4 сборка сама добавляет
+`gigaam4-cli`, каталог `gigaam4/` и `libonnxruntime.1.dylib` (см.
+`scripts/gigaam4/README.md`); если ассетов нет, v4 пропускается и приложение
+работает на v3. Скрипт копирует их через
 `rsync --copy-links` и падает, если в бандле остался хоть один симлинк
 (`codesign --verify` на таких бандлах даёт
 `invalid destination for symbolic link in bundle`).

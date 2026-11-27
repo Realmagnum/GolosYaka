@@ -224,7 +224,7 @@ struct SplashView: View {
                             .tracking(0.5)
                             .foregroundColor(.uiMidGray)
 
-                        Text("APPLE SILICON • GIGAAM V3 • NEURAL ENGINE")
+                        Text("APPLE SILICON • GIGAAM V4 • NEURAL ENGINE")
                             .font(.system(size: 10, weight: .black, design: .monospaced))
                             .tracking(1.5)
                             .foregroundStyle(

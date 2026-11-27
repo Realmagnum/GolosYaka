@@ -2,6 +2,7 @@ import Foundation
 
 enum InferenceType: String, Codable {
     case bundledCLI       // Встроенная GigaAM через transcribe-cli
+    case bundledGiga4      // Встроенная GigaAM v4 через gigaam4-cli
     case localWhisperCLI   // Локальная whisper через whisper-cli
     case remoteOpenAI      // Внешний HTTP инференс (llama-swap, OpenAI audio transcriptions, Whisper server)
 }
@@ -66,10 +67,21 @@ struct RecognitionModel: Identifiable, Codable {
 }
 
 extension RecognitionModel {
+    static let russianGigaAM4 = RecognitionModel(
+        id: "ru_giga4",
+        name: "RecognitionModel.RussianV4",
+        systemName: "GigaAM v4",
+        languageCode: "ru",
+        fileName: "gigaam4",
+        isBundled: true,
+        sizeMB: 242,
+        downloadURL: nil,
+        inferenceType: .bundledGiga4
+    )
     static let russianGigaAM = RecognitionModel(
         id: "ru_giga",
         name: "RecognitionModel.Russian",
-        systemName: "GigaAM",
+        systemName: "GigaAM v3",
         languageCode: "ru",
         fileName: "gigaam",
         isBundled: true,
@@ -127,7 +139,7 @@ enum ModelDownloadStatus: Equatable {
 final class ModelStore: NSObject, ObservableObject {
     static let shared = ModelStore()
 
-    static let builtinCatalog: [RecognitionModel] = [.russianGigaAM, .englishTurbo, .englishMedium]
+    static let builtinCatalog: [RecognitionModel] = [.russianGigaAM4, .russianGigaAM, .englishTurbo, .englishMedium]
 
     @Published private(set) var customModels: [RecognitionModel] = []
     
@@ -153,10 +165,22 @@ final class ModelStore: NSObject, ObservableObject {
         let config = URLSessionConfiguration.default
         session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
         loadCustomModels()
+        migrateToGigaAM4IfNeeded()
+    }
+
+    /// One-time switch from v3 to v4 for users who never picked a model
+    /// explicitly; v3 stays in the catalogue for comparison.
+    private func migrateToGigaAM4IfNeeded() {
+        let key = "recognized.migratedToGiga4"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        if UserDefaults.standard.string(forKey: "recognized.activeModel") == RecognitionModel.russianGigaAM.id {
+            activeModelID = RecognitionModel.russianGigaAM4.id
+        }
     }
 
     var activeModelID: String {
-        get { UserDefaults.standard.string(forKey: "recognized.activeModel") ?? RecognitionModel.russianGigaAM.id }
+        get { UserDefaults.standard.string(forKey: "recognized.activeModel") ?? RecognitionModel.russianGigaAM4.id }
         set {
             UserDefaults.standard.set(newValue, forKey: "recognized.activeModel")
             objectWillChange.send()
@@ -210,7 +234,7 @@ final class ModelStore: NSObject, ObservableObject {
         customModels.removeAll { $0.id == id }
         KeyStore.delete("asr.custom.\(id).apiKey")
         if activeModelID == id {
-            activeModelID = RecognitionModel.russianGigaAM.id
+            activeModelID = RecognitionModel.russianGigaAM4.id
         }
         persistCustomModels()
         objectWillChange.send()
@@ -288,7 +312,7 @@ final class ModelStore: NSObject, ObservableObject {
         guard let model = model(named: id), !model.isBundled else { return }
         let path = modelsDir.appendingPathComponent(model.fileName).path
         if FileManager.default.fileExists(atPath: path) { try? FileManager.default.removeItem(atPath: path) }
-        if activeModelID == id { activeModelID = RecognitionModel.russianGigaAM.id }
+        if activeModelID == id { activeModelID = RecognitionModel.russianGigaAM4.id }
         objectWillChange.send()
     }
 }

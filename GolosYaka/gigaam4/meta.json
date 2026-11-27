@@ -1,0 +1,23 @@
+{
+  "sample_rate": 16000,
+  "n_fft": 320,
+  "hop_length": 160,
+  "win_length": 320,
+  "n_mels": 64,
+  "frame_shift_ms": 40.0,
+  "subsampling": 4,
+  "vocab_size": 1024,
+  "blank_id": 1023,
+  "pred_hidden": 320,
+  "joint_hidden": 320,
+  "max_symbols": 10,
+  "mel_fb_shape": [
+    161,
+    64
+  ],
+  "win_shape": [
+    320
+  ],
+  "source": "ai-sage/GigaAM-v4 @ rnnt, MIT",
+  "encoder_quantization": "QInt8 dynamic (per-channel)"
+}

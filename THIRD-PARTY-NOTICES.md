@@ -13,6 +13,9 @@ GolosYaka itself is distributed under the MIT License (see `LICENSE`). It is a f
 | transcribe.cpp | `transcribe-cli` | — | MIT | https://github.com/handy-computer/transcribe.cpp |
 | ggml (static, inside the binaries above) | — | — | MIT | https://github.com/ggerganov/ggml |
 | GigaAM v3 RNN-T weights (GGUF Q8_0) | `gigaam.gguf` | v3 `e2e_rnnt` | MIT | https://huggingface.co/memoravox/gigaam-v3-e2e-rnnt-gguf, base: https://huggingface.co/ai-sage/GigaAM-v3 |
+| GigaAM v4 RNN-T weights (ONNX QInt8) | `gigaam4/encoder.onnx` | v4 `rnnt` | MIT | https://huggingface.co/ai-sage/GigaAM-v4 |
+| ONNX Runtime | `libonnxruntime.1.dylib` | 1.32.0 | MIT | https://github.com/microsoft/onnxruntime |
+| GigaAM v4 runtime helper (gigaam4-cli) | `gigaam4-cli` | — | MIT | this repository (`GolosYaka/gigaam4-src`) |
 
 ## FFmpeg (LGPL-2.1-or-later)
 
@@ -33,6 +36,18 @@ code is available from https://ffmpeg.org/download.html (release 7.1) and can be
 with the configuration above. Written offer: open an issue at
 https://github.com/Realmagnum/GolosYaka/issues and the maintainers will provide the exact
 sources used for a given release.
+
+## GigaAM v4 weights
+
+The bundled GigaAM v4 encoder is a dynamic int8 (QInt8, per-channel) quantization of
+`ai-sage/GigaAM-v4` (revision `rnnt`), converted to ONNX and packaged with the model's
+tokenizer pieces and RNN-T head weights. The base model is MIT-licensed:
+https://huggingface.co/ai-sage/GigaAM-v4
+
+## ONNX Runtime
+
+`libonnxruntime.1.dylib` is an unmodified copy of the ONNX Runtime 1.32.0 macOS arm64
+shared library, MIT-licensed: https://github.com/microsoft/onnxruntime
 
 ## GigaAM v3 weights
 

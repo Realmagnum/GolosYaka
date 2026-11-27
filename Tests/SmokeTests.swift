@@ -346,4 +346,40 @@ do {
                   "Для m4a валидация по заголовку не применяется")
 }
 
+// Формат вывода gigaam4-cli совместим с караоке-парсером
+do {
+    let output = """
+    audio: /tmp/test.wav
+    run: ok
+    text: Основной религией в Молдавии является православное христианство.
+      [   2.60 ->    2.64] p=1.000 ▁О
+      [   2.68 ->    2.72] p=1.000 с
+      [   2.76 ->    2.80] p=1.000 нов
+      [   2.92 ->    2.96] p=1.000 ной
+      [   3.12 ->    3.16] p=1.000 ▁религией
+      [   3.64 ->    3.68] p=1.000 ▁в
+      [   3.76 ->    3.80] p=1.000 ▁Молдавии
+    tokens: 7
+    """
+    let words = AudioCapture.parseGigaAMTokens(output)
+    r.expectEqual(words.count, 4, "gigaam4-cli: слова собираются по ▁")
+    r.expectEqual(words.first?.text, "Основной", "Первое слово склеено из субтокенов")
+    r.expect(abs((words.first?.start ?? 0) - 2.60) < 0.001, "Начало слова из токена")
+    r.expectEqual(words.last?.text, "Молдавии", "Последнее слово")
+}
+
+// Каталог моделей: GigaAM v4 по умолчанию, v3 остаётся для сравнения
+do {
+    let catalog = ModelStore.builtinCatalog
+    r.expectEqual(catalog.first?.id, RecognitionModel.russianGigaAM4.id, "GigaAM v4 первая в каталоге")
+    r.expectEqual(RecognitionModel.russianGigaAM4.inferenceType, .bundledGiga4, "v4 использует отдельный helper")
+    r.expectEqual(RecognitionModel.russianGigaAM4.fileName, "gigaam4", "Каталог ассетов v4")
+    r.expectEqual(RecognitionModel.russianGigaAM4.sizeMB, 242, "Размер int8-модели v4")
+    r.expect(catalog.contains { $0.id == RecognitionModel.russianGigaAM.id }, "GigaAM v3 остаётся в каталоге")
+    r.expect(catalog.contains { $0.id == "en_turbo" }, "Whisper не потерялся")
+    let encoded = try! JSONEncoder().encode(RecognitionModel.russianGigaAM4)
+    let decoded = try! JSONDecoder().decode(RecognitionModel.self, from: encoded)
+    r.expectEqual(decoded.inferenceType, .bundledGiga4, "Тип инференса v4 переживает Codable")
+}
+
 exit(runner.report())

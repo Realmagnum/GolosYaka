@@ -1,0 +1,70 @@
+{
+  "embed": {
+    "offset": 0,
+    "shape": [
+      1025,
+      320
+    ],
+    "dtype": "float32"
+  },
+  "lstm_w_ih": {
+    "offset": 1312000,
+    "shape": [
+      1280,
+      320
+    ],
+    "dtype": "float32"
+  },
+  "lstm_w_hh": {
+    "offset": 2950400,
+    "shape": [
+      1280,
+      320
+    ],
+    "dtype": "float32"
+  },
+  "lstm_b_ih": {
+    "offset": 4588800,
+    "shape": [
+      1280
+    ],
+    "dtype": "float32"
+  },
+  "lstm_b_hh": {
+    "offset": 4593920,
+    "shape": [
+      1280
+    ],
+    "dtype": "float32"
+  },
+  "pred_w": {
+    "offset": 4599040,
+    "shape": [
+      320,
+      320
+    ],
+    "dtype": "float32"
+  },
+  "pred_b": {
+    "offset": 5008640,
+    "shape": [
+      320
+    ],
+    "dtype": "float32"
+  },
+  "joint_w": {
+    "offset": 5009920,
+    "shape": [
+      1025,
+      320
+    ],
+    "dtype": "float32"
+  },
+  "joint_b": {
+    "offset": 6321920,
+    "shape": [
+      1025
+    ],
+    "dtype": "float32"
+  }
+}

@@ -23,7 +23,7 @@ GolosYaka turns speech into clean text right at your cursor (`⌥ + Space`), tra
 
 ## Highlights
 
-- **100% Local Speech Recognition** — Powered by **Sber GigaAM v3** and **Whisper Large v3 Turbo** on Apple Silicon (~70 MB idle RAM). Audio never leaves your Mac.
+- **100% Local Speech Recognition** — Powered by **Sber GigaAM v4** and **Whisper Large v3 Turbo** on Apple Silicon (~70 MB idle RAM). Audio never leaves your Mac.
 - **Instant Direct Input** — Dictate into any app (Xcode, VS Code, Obsidian, Telegram, Slack, browsers) or use Push-to-Talk mode.
 - **IT-Term Dictionary & Auto-Learning** — Automatically restores phonetic technical terms and bilingual slang (`Tailscale`, `OpenCode`, `Ollama`, `Kubernetes`, etc.) with an AI candidate review buffer.
 - **Lossless Long-Audio Chunking** — Splits long recordings along adaptive silence boundaries so words at chunk edges are never dropped.
@@ -59,8 +59,8 @@ xattr -cr /Applications/GolosYaka.app
 | :--- | :--- |
 | **OS** | macOS 13.0+ (Ventura, Sonoma, Sequoia) |
 | **Hardware** | Apple Silicon (M1 – M5) |
-| **Speech Engines** | GigaAM v3 RNN-T (`GGUF Q8_0`), Whisper Large v3 Turbo, Custom Remote ASR |
-| **Memory Footprint** | ~70 MB idle / ~100 MB active inference |
+| **Speech Engines** | GigaAM v4 RNN-T (`ONNX int8`), GigaAM v3 RNN-T (`GGUF Q8_0`), Whisper Large v3 Turbo, Custom Remote ASR |
+| **Memory Footprint** | ~70 MB idle / ~450 MB while transcribing (GigaAM v4) |
 | **Interface Languages** | English & Russian (live switching) |
 
 ## Building from Source
@@ -69,9 +69,12 @@ xattr -cr /Applications/GolosYaka.app
 git clone https://github.com/Realmagnum/GolosYaka.git
 cd GolosYaka
 
-# Download GigaAM v3 weights
+# Download GigaAM v3 weights (kept as the alternative model)
 curl -L -o GolosYaka/gigaam.gguf \
   https://huggingface.co/memoravox/gigaam-v3-e2e-rnnt-gguf/resolve/main/gigaam-v3-e2e-rnnt-Q8_0.gguf
+
+# Build GigaAM v4 assets (int8 ONNX + helper), see scripts/gigaam4/README.md,
+# then copy them into GolosYaka/gigaam4/.
 
 # Build & run via Xcode
 open GolosYaka.xcodeproj

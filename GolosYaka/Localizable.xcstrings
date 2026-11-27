@@ -723,13 +723,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Russian (GigaAM)"
+            "value": "Russian (GigaAM v3)"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Русская (GigaAM)"
+            "value": "Русская (GigaAM v3)"
           }
         }
       }
@@ -7347,6 +7347,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Готово: %lld файлов, пустых удалено %lld, ошибок %lld, сохранено %.0f МБ"
+          }
+        }
+      }
+    },
+    "RecognitionModel.RussianV4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Russian (GigaAM v4)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Русская (GigaAM v4)"
+          }
+        }
+      }
+    },
+    "APPLE SILICON • GIGAAM V4 • NEURAL ENGINE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "APPLE SILICON • GIGAAM V4 • NEURAL ENGINE"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "APPLE SILICON • GIGAAM V4 • NEURAL ENGINE"
           }
         }
       }

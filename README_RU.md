@@ -23,7 +23,7 @@
 
 ## Ключевые возможности
 
-- **100% локальное распознавание речи** — **Sber GigaAM v3** и **Whisper Large v3 Turbo** на Apple Silicon (~70 МБ RAM в фоне). Голос не покидает ваш Mac.
+- **100% локальное распознавание речи** — **Sber GigaAM v4** и **Whisper Large v3 Turbo** на Apple Silicon (~70 МБ RAM в фоне). Голос не покидает ваш Mac.
 - **Мгновенный ввод под курсор** — диктуйте в любое приложение (Xcode, VS Code, Obsidian, Telegram, Slack, браузеры) по переключателю или в режиме удержания (Push-to-Talk).
 - **Словарь IT-терминов и автообучение** — автоматически исправляет англоязычные термины и рунглиш (`Tailscale`, `OpenCode`, `Ollama`, `Kubernetes` и др.) с буфером кандидатов от ИИ.
 - **Расшифровка длинных записей без потерь** — делит аудио по адаптивным границам тишины, не обрезая слова на стыках чанков.
@@ -59,8 +59,8 @@ xattr -cr /Applications/GolosYaka.app
 | :--- | :--- |
 | **ОС** | macOS 13.0+ (Ventura, Sonoma, Sequoia) |
 | **Процессор** | Apple Silicon (M1 – M5) |
-| **Движки распознавания** | GigaAM v3 RNN-T (`GGUF Q8_0`), Whisper Large v3 Turbo, внешний ASR |
-| **Потребление памяти** | ~70 МБ в ожидании / ~100 МБ при распознавании |
+| **Движки распознавания** | GigaAM v4 RNN-T (`ONNX int8`), GigaAM v3 RNN-T (`GGUF Q8_0`), Whisper Large v3 Turbo, внешний ASR |
+| **Потребление памяти** | ~70 МБ в ожидании / ~450 МБ при распознавании (GigaAM v4) |
 | **Языки интерфейса** | Русский и английский (переключение на лету) |
 
 ## Сборка из исходников
@@ -69,9 +69,12 @@ xattr -cr /Applications/GolosYaka.app
 git clone https://github.com/Realmagnum/GolosYaka.git
 cd GolosYaka
 
-# Скачать веса модели GigaAM v3
+# Скачать веса GigaAM v3 (остаётся как альтернативная модель)
 curl -L -o GolosYaka/gigaam.gguf \
   https://huggingface.co/memoravox/gigaam-v3-e2e-rnnt-gguf/resolve/main/gigaam-v3-e2e-rnnt-Q8_0.gguf
+
+# Собрать ассеты GigaAM v4 (int8 ONNX + helper) — см. scripts/gigaam4/README.md
+# и скопировать их в GolosYaka/gigaam4/
 
 # Собрать и запустить в Xcode
 open GolosYaka.xcodeproj
