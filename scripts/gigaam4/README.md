@@ -62,7 +62,7 @@ cp onnx_vad/vad.onnx ../GolosYaka/gigaam4/vad.onnx
 `GolosYaka/gigaam4/` then contains `encoder.onnx` (242 MB), `vad.onnx` (7.7 MB), `weights_e2e.bin`,
 `weights_raw.bin`, token pieces, `mel_fb.bin`, `hann.bin` and `meta.json`.
 
-## 4. ONNX Runtime
+## 5. ONNX Runtime
 
 `scripts/build_common.sh` looks for headers in `/opt/homebrew/include/onnxruntime`
 and for the runtime in `third_party/onnxruntime/libonnxruntime.1.dylib`

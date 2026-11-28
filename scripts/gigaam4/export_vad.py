@@ -14,10 +14,13 @@ import numpy as np
 import torch
 from transformers import AutoModel
 
-MODEL = "research/models/gigaam-v4"
+ROOT = Path(__file__).resolve().parents[2]
+MODEL = str(ROOT / "research/models/gigaam-v4")
+OUT = ROOT / "research/onnx_vad"
 
 
 def main() -> int:
+    OUT.mkdir(parents=True, exist_ok=True)
     model = AutoModel.from_pretrained(MODEL, revision="rnnt", trust_remote_code=True).eval()
     mod = sys.modules[type(model).__module__]
     vad = mod._load_vad_from_assets(
@@ -32,7 +35,7 @@ def main() -> int:
     torch.onnx.export(
         vad,
         (features, lengths),
-        "research/onnx_vad/vad.onnx",
+        str(OUT / "vad.onnx"),
         input_names=["audio_signal", "length"],
         output_names=["logits"],
         dynamic_axes={
@@ -44,10 +47,10 @@ def main() -> int:
         do_constant_folding=True,
         dynamo=False,
     )
-    print("saved research/onnx_vad/vad.onnx")
+    print("saved", OUT / "vad.onnx")
 
     import onnxruntime as ort
-    session = ort.InferenceSession("research/onnx_vad/vad.onnx", providers=["CPUExecutionProvider"])
+    session = ort.InferenceSession(str(OUT / "vad.onnx"), providers=["CPUExecutionProvider"])
     got = session.run(None, {"audio_signal": features.numpy(), "length": lengths.numpy()})[0]
     print("onnx output", got.shape, "maxdiff", float(np.abs(got - out.detach().numpy()).max()))
     return 0
