@@ -16,6 +16,9 @@ Python 3.13, `ffmpeg` and a venv with torch/transformers/onnxruntime (see
 | `compare_models.py` | GigaAM v4 vs GigaAM Multilingual v2 on 40 clips |
 | `vendor_comparison.py` | vendor WER deltas vs our per-1000 term rates, punctuation by length, weak-reference caveat |
 | `chunker_ab.py` | app 25 s chunker vs native VAD default/tuned on the same v4 model |
+| `hybrid_ab.py` | VAD boundaries packed into ≤24.25 s windows (hybrid) vs chunked/tuned |
+| `chunker_metrics.py` | punctuation and term-rate aggregate for all segmentation variants |
+| `probe_noisy.py` | word-count probe: chunked vs +clamp vs native default/tuned |
 | `onnx_run.py` | minimal ONNX Runtime runner used while validating the C++ helper |
 | `export_assets.py` | dumps RNN-T head weights, token pieces, mel filterbank |
 

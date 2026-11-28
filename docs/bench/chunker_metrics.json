@@ -1,0 +1,42 @@
+{
+  "chunked": {
+    "files": 20,
+    "words": 1494,
+    "sentences_per_100w": 5.89,
+    "commas_per_100w": 11.45,
+    "midcaps_per_100w": 3.82,
+    "canonical_per_1000w": 12.72,
+    "bad_per_1000w": 7.36,
+    "seconds_total": 136.1
+  },
+  "native_default": {
+    "files": 20,
+    "words": 1494,
+    "sentences_per_100w": 19.01,
+    "commas_per_100w": 8.57,
+    "midcaps_per_100w": 4.95,
+    "canonical_per_1000w": 7.36,
+    "bad_per_1000w": 8.03,
+    "seconds_total": 72.2
+  },
+  "native_tuned": {
+    "files": 20,
+    "words": 1463,
+    "sentences_per_100w": 9.23,
+    "commas_per_100w": 11.41,
+    "midcaps_per_100w": 3.96,
+    "canonical_per_1000w": 12.99,
+    "bad_per_1000w": 5.47,
+    "seconds_total": 75.1
+  },
+  "hybrid": {
+    "files": 20,
+    "words": 1477,
+    "sentences_per_100w": 6.23,
+    "commas_per_100w": 11.58,
+    "midcaps_per_100w": 3.52,
+    "canonical_per_1000w": 12.19,
+    "bad_per_1000w": 7.45,
+    "seconds_total": 124.2
+  }
+}
