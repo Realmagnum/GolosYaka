@@ -1,0 +1,84 @@
+{
+  "vendor_deltas": {
+    "Callcenter": {
+      "v4": 6.71,
+      "v3": 11.04,
+      "relative_pct": -39.2
+    },
+    "Synth IT Terms": {
+      "v4": 5.07,
+      "v3": 15.27,
+      "relative_pct": -66.8
+    },
+    "Natural Speech": {
+      "v4": 8.32,
+      "v3": 10.37,
+      "relative_pct": -19.8
+    },
+    "Golos Farfield": {
+      "v4": 3.62,
+      "v3": 4.97,
+      "relative_pct": -27.2
+    },
+    "Average": {
+      "v4": 5.99,
+      "v3": 9.51,
+      "relative_pct": -37.0
+    }
+  },
+  "term_per_1000": {
+    "words": 29081,
+    "canonical_v3": 2.99,
+    "canonical_v4": 6.16,
+    "bad_v3": 20.25,
+    "bad_v4": 11.55,
+    "canonical_delta_pct": 105.7,
+    "bad_delta_pct": -43.0
+  },
+  "punctuation_by_length": {
+    "short_le_26s": {
+      "v4": {
+        "items": 1161,
+        "words": 14583,
+        "sentence_marks_per_100w": 9.67,
+        "commas_per_100w": 8.66,
+        "mid_sentence_caps_per_100w": 3.39
+      },
+      "v3": {
+        "sentence_marks_per_100w": 10.45,
+        "commas_per_100w": 8.9
+      }
+    },
+    "long_gt_30s": {
+      "v4": {
+        "items": 223,
+        "words": 12917,
+        "sentence_marks_per_100w": 17.43,
+        "commas_per_100w": 8.33,
+        "mid_sentence_caps_per_100w": 4.41
+      },
+      "v3": {
+        "sentence_marks_per_100w": 8.16,
+        "commas_per_100w": 10.91
+      }
+    }
+  },
+  "weak_reference": {
+    "all": {
+      "items": 1455,
+      "v3_raw_vs_final": 0.0367,
+      "v4_e2e_vs_final": 0.1402,
+      "warning": "v3_final получен AI-редакцией из v3, поэтому метрика смещена в пользу v3"
+    },
+    "short": {
+      "items": 1161,
+      "v3_raw_vs_final": 0.0275,
+      "v4_e2e_vs_final": 0.1336,
+      "warning": "v3_final получен AI-редакцией из v3, поэтому метрика смещена в пользу v3"
+    }
+  },
+  "telephony": {
+    "tested": false,
+    "note": "в архиве нет call-center записей; −39% из карточки не воспроизводился"
+  }
+}

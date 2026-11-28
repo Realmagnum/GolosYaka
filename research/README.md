@@ -14,6 +14,7 @@ Python 3.13, `ffmpeg` and a venv with torch/transformers/onnxruntime (see
 | `quant_parity.py` | int8 helper vs FP32 ONNX helper (same decoder and features) |
 | `codec_probe.py` | effect of AAC 24/64 kbps on word accuracy |
 | `compare_models.py` | GigaAM v4 vs GigaAM Multilingual v2 on 40 clips |
+| `vendor_comparison.py` | vendor WER deltas vs our per-1000 term rates, punctuation by length, weak-reference caveat |
 | `onnx_run.py` | minimal ONNX Runtime runner used while validating the C++ helper |
 | `export_assets.py` | dumps RNN-T head weights, token pieces, mel filterbank |
 

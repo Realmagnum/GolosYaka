@@ -13,6 +13,7 @@ They were produced on 27 Nov 2026 from the recordings in
 | `comparison_e2e.json` | divergence, length ratio, punctuation, per-item distances |
 | `comparison_raw.json` | same for the raw head |
 | `models_compare.json` | 40-clip GigaAM-v4 vs Multilingual-v2 comparison (full texts) |
+| `vendor_comparison.json` | vendor WER deltas, term rates per 1000 words, short/long punctuation, weak-reference caveat |
 
 The per-item JSONL (`v4_results.jsonl`, ~1500 rows with full transcripts and word
 timings) is intentionally not committed: it is the user's private dictation log.
