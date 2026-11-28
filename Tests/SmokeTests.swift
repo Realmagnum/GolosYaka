@@ -368,6 +368,38 @@ do {
     r.expectEqual(words.last?.text, "Молдавии", "Последнее слово")
 }
 
+// Разбор VAD-границ от gigaam4-cli
+do {
+    let json = #"{"duration":13.133,"boundaries":[[1.68,8.04],[8.48,13.133]]}"#
+    let parsed = AudioCapture.parseVADBoundaries(json)
+    r.expectEqual(parsed?.count, 2, "VAD JSON: две границы")
+    r.expect(abs((parsed?.first?.start ?? 0) - 1.68) < 0.001, "VAD JSON: начало первой границы")
+    r.expect(abs((parsed?.last?.end ?? 0) - 13.133) < 0.001, "VAD JSON: конец последней границы")
+    r.expect(AudioCapture.parseVADBoundaries("not json") == nil, "Битый VAD JSON -> fallback")
+    r.expect(AudioCapture.parseVADBoundaries(#"{"duration":1,"boundaries":[]}"#) == nil,
+             "Пустые VAD-границы -> fallback")
+}
+
+// Гибридный чанкинг: VAD-границы упаковываются в окна <= 24.25 с с overlap
+do {
+    let windows = AudioCapture.hybridWindows(
+        boundaries: [(10, 12), (13, 20), (40, 60)],
+        totalDuration: 61
+    )
+    r.expectEqual(windows.count, 2, "Две VAD-группы -> два окна")
+    r.expect(abs(windows[0].start - 9.25) < 0.001, "Overlap 0.75 с перед первой границей")
+    r.expect(abs(windows[0].end - 20.2) < 0.001, "Короткие сегменты склеиваются + pad 0.2")
+    r.expect(abs(windows[1].start - 39.25) < 0.001, "Второе окно начинается с overlap")
+    r.expect(abs(windows[1].end - 60.2) < 0.001, "Второе окно заканчивается на границе речи + pad")
+
+    let capped = AudioCapture.hybridWindows(boundaries: [(0, 30)], totalDuration: 30)
+    r.expectEqual(capped.count, 1, "Одна длинная граница -> одно окно")
+    r.expect(abs(capped[0].end - 24.25) < 0.001, "Окно не длиннее 24.25 с")
+
+    let empty = AudioCapture.hybridWindows(boundaries: [], totalDuration: 10)
+    r.expect(empty.isEmpty, "Без VAD-границ гибрид не применяется")
+}
+
 // Каталог моделей: GigaAM v4 по умолчанию, v3 остаётся для сравнения
 do {
     let catalog = ModelStore.builtinCatalog

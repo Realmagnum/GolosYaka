@@ -17,6 +17,10 @@
   0,7 с, скорость — примерно как у v3.
 
 ### Прочее
+- **Гибридная нарезка длинных записей:** нативный GigaAM VAD определяет границы
+  речи, а приложение упаковывает их в окна ≤25 с с перекрытием. Это уменьшает
+  число ложных точек и склеенных предложений на длинных записях; при отсутствии
+  VAD автоматически используется прежний чанкер.
 - **Меню выбора модели расширено:** названия `GigaAM v4`, `GigaAM v3` и Whisper
   больше не обрезаются, выпадающий список шире поля ввода.
 - Обновлены бейдж и заставка: `GIGAAM V4`.
@@ -37,6 +41,9 @@
   The bundled model is 242 MB, startup is about 0.7 s, and speed is on par with v3.
 
 ### Other
+- **Hybrid long-form segmentation:** native GigaAM VAD finds speech boundaries and
+  the app packs them into ≤25 s windows with overlap, reducing false sentence
+  breaks and run-ons; falls back to the previous chunker if VAD is unavailable.
 - **Wider model menu:** `GigaAM v4`, `GigaAM v3` and Whisper names no longer
   truncate; the dropdown is wider than its trigger.
 - Updated badge and splash: `GIGAAM V4`.

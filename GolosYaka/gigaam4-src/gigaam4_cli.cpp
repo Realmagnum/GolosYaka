@@ -9,24 +9,36 @@
 
 static void usage(const char* argv0) {
     std::fprintf(stderr,
-                 "usage: %s -m MODEL_DIR [--head e2e|raw] [--json] [--timestamps word] audio.wav\n",
+                 "usage: %s -m MODEL_DIR [--head e2e|raw] [--json] [--vad-boundaries] [--timestamps word] audio.wav\n",
                  argv0);
 }
 
 int main(int argc, char** argv) {
     std::string dir, wav, head = "e2e";
-    bool json = false;
+    bool json = false, vad = false;
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
         if ((arg == "-m" || arg == "--model") && i + 1 < argc) dir = argv[++i];
         else if (arg == "--head" && i + 1 < argc) head = argv[++i];
         else if (arg == "--json") json = true;
+        else if (arg == "--vad-boundaries") vad = true;
         else if (arg == "--timestamps" && i + 1 < argc) ++i;
         else if (arg == "-h" || arg == "--help") { usage(argv[0]); return 0; }
         else if (!arg.empty() && arg[0] != '-') wav = arg;
         else { usage(argv[0]); return 2; }
     }
     if (dir.empty() || wav.empty()) { usage(argv[0]); return 2; }
+
+    if (vad) {
+        char* result = gigaam4_vad_boundaries(dir.c_str(), wav.c_str());
+        if (!result) {
+            std::fprintf(stderr, "gigaam4: VAD failed\n");
+            return 1;
+        }
+        std::printf("%s\n", result);
+        gigaam4_string_free(result);
+        return 0;
+    }
 
     gigaam4_context* ctx = gigaam4_init(dir.c_str());
     if (!ctx) {

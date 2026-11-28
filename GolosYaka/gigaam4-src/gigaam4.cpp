@@ -406,6 +406,95 @@ std::string jsonEscape(const std::string& s) {
     return out;
 }
 
+
+// ------------------------------- VAD -------------------------------------
+
+std::string vadBoundariesJson(const std::string& dir, const std::string& wavPath) {
+    MelAssets mel;
+    mel.fb = readFloats(dir + "/mel_fb.bin");
+    mel.hann = readFloats(dir + "/hann.bin");
+    Audio audio = readWav(wavPath);
+    int frames = 0;
+    std::vector<float> features = logMel(mel, audio.samples, frames);
+    if (!frames) return "{\"duration\":0,\"boundaries\":[]}";
+
+    Ort::Env env(ORT_LOGGING_LEVEL_WARNING, "gigaam4-vad");
+    Ort::SessionOptions so;
+    so.SetIntraOpNumThreads(4);
+    so.SetInterOpNumThreads(1);
+    so.SetGraphOptimizationLevel(ORT_ENABLE_ALL);
+    so.SetLogSeverityLevel(3);
+    std::string vadPath = dir + "/vad.onnx";
+    Ort::Session session(env, vadPath.c_str(), so);
+    Ort::AllocatorWithDefaultOptions alloc;
+    auto in0 = session.GetInputNameAllocated(0, alloc);
+    auto in1 = session.GetInputNameAllocated(1, alloc);
+    auto out0 = session.GetOutputNameAllocated(0, alloc);
+    const char* inNames[2] = {in0.get(), in1.get()};
+    const char* outNames[1] = {out0.get()};
+    Ort::MemoryInfo mem = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
+
+    // The native VAD is trained on independent 10 s windows (1000 mel frames).
+    constexpr int kWindowFrames = 1000;
+    std::vector<float> probs;
+    probs.reserve(frames / 4 + 1);
+    for (int offset = 0; offset < frames; offset += kWindowFrames) {
+        int count = std::min(kWindowFrames, frames - offset);
+        std::vector<float> chunk(static_cast<size_t>(kNMels) * count);
+        for (int m = 0; m < kNMels; ++m) {
+            std::memcpy(chunk.data() + static_cast<size_t>(m) * count,
+                        features.data() + static_cast<size_t>(m) * frames + offset,
+                        sizeof(float) * count);
+        }
+        int64_t sigShape[3] = {1, kNMels, count};
+        int64_t lenShape[1] = {1};
+        int64_t length[1] = {count};
+        std::vector<Ort::Value> inputs;
+        inputs.push_back(Ort::Value::CreateTensor<float>(mem, chunk.data(), chunk.size(), sigShape, 3));
+        inputs.push_back(Ort::Value::CreateTensor<int64_t>(mem, length, 1, lenShape, 1));
+        auto outputs = session.Run(Ort::RunOptions{nullptr}, inNames, inputs.data(), 2, outNames, 1);
+        const float* logits = outputs[0].GetTensorData<float>();
+        auto shape = outputs[0].GetTensorTypeAndShapeInfo().GetShape();
+        int steps = static_cast<int>(shape[1]);
+        for (int i = 0; i < steps; ++i)
+            probs.push_back(1.0f / (1.0f + std::exp(-logits[i])));
+    }
+
+    // speech_timestamps(): hysteresis, 40 ms grid, min speech/silence 0.1 s.
+    constexpr float kStepSec = 0.04f;
+    const int minSilenceSteps = std::max(1, static_cast<int>(std::ceil(0.1f / kStepSec - 1e-9f)));
+    std::vector<std::pair<float, float>> boundaries;
+    bool triggered = false;
+    int start = 0, tempEnd = -1;
+    for (int step = 0; step < static_cast<int>(probs.size()); ++step) {
+        float p = probs[step];
+        if (p >= 0.5f) {
+            tempEnd = -1;
+            if (!triggered) { triggered = true; start = step; }
+            continue;
+        }
+        if (p < 0.35f && triggered) {
+            if (tempEnd < 0) tempEnd = step;
+            if (step - tempEnd + 1 < minSilenceSteps) continue;
+            if ((tempEnd - start) * kStepSec > 0.1f)
+                boundaries.emplace_back(start * kStepSec, tempEnd * kStepSec);
+            tempEnd = -1;
+            triggered = false;
+        }
+    }
+    if (triggered && audio.duration - start * kStepSec > 0.1f)
+        boundaries.emplace_back(start * kStepSec, static_cast<float>(audio.duration));
+
+    std::ostringstream js;
+    js << "{\"duration\":" << audio.duration << ",\"boundaries\":[";
+    for (size_t i = 0; i < boundaries.size(); ++i) {
+        if (i) js << ',';
+        js << '[' << boundaries[i].first << ',' << boundaries[i].second << ']';
+    }
+    js << "]}";
+    return js.str();
+}
+
 }  // namespace
 
 struct gigaam4_context {
@@ -528,6 +617,21 @@ char* gigaam4_transcribe_wav(gigaam4_context* ctx, const char* wav_path, const c
         char* out = static_cast<char*>(std::malloc(text.size() + 1));
         std::memcpy(out, text.c_str(), text.size() + 1);
         return out;
+    } catch (...) {
+        return nullptr;
+    }
+}
+
+char* gigaam4_vad_boundaries(const char* model_dir, const char* wav_path) {
+    if (!model_dir || !wav_path) return nullptr;
+    try {
+        std::string json = vadBoundariesJson(model_dir, wav_path);
+        char* out = static_cast<char*>(std::malloc(json.size() + 1));
+        std::memcpy(out, json.c_str(), json.size() + 1);
+        return out;
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "gigaam4 vad: %s\n", e.what());
+        return nullptr;
     } catch (...) {
         return nullptr;
     }

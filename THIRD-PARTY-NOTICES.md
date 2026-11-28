@@ -14,6 +14,7 @@ GolosYaka itself is distributed under the MIT License (see `LICENSE`). It is a f
 | ggml (static, inside the binaries above) | — | — | MIT | https://github.com/ggerganov/ggml |
 | GigaAM v3 RNN-T weights (GGUF Q8_0) | `gigaam.gguf` | v3 `e2e_rnnt` | MIT | https://huggingface.co/memoravox/gigaam-v3-e2e-rnnt-gguf, base: https://huggingface.co/ai-sage/GigaAM-v3 |
 | GigaAM v4 RNN-T weights (ONNX QInt8) | `gigaam4/encoder.onnx` | v4 `rnnt` | MIT | https://huggingface.co/ai-sage/GigaAM-v4 |
+| GigaAM v4 VAD (ONNX FP32) | `gigaam4/vad.onnx` | v4 `rnnt` assets | MIT | https://huggingface.co/ai-sage/GigaAM-v4 |
 | ONNX Runtime | `libonnxruntime.1.dylib` | 1.32.0 | MIT | https://github.com/microsoft/onnxruntime |
 | GigaAM v4 runtime helper (gigaam4-cli) | `gigaam4-cli` | — | MIT | this repository (`GolosYaka/gigaam4-src`) |
 

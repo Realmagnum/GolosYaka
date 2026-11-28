@@ -14,6 +14,7 @@ GolosYaka/whisper-cli
 GolosYaka/ffmpeg
 GolosYaka/gigaam4-cli
 GolosYaka/gigaam4/encoder.onnx
+GolosYaka/gigaam4/vad.onnx
 GolosYaka/gigaam4/*.bin
 research/models/
 research/onnx_v4_fc*/
@@ -25,3 +26,5 @@ research/bench/
 
 third_party/onnxruntime/*.dylib
 research/assets_fp32/
+research/onnx_vad/
+research/runtime_assets/*.onnx

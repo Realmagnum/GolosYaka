@@ -94,6 +94,14 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
     
     private static let chunkOverlapSeconds = 0.75
 
+    /// Один кусок аудио для распознавания. `coveredFrame` — граница, до которой
+    /// предыдущий кусок уже покрыл речь (для отбрасывания слов из overlap).
+    private struct ChunkRange {
+        let startFrame: Int64
+        let endFrame: Int64
+        let coveredFrame: Int64
+    }
+
     private var audioRecorder: AVAudioRecorder?
     private var timer: Timer?
     private var startTime: Date?
@@ -452,6 +460,103 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
         return false
     }
     
+    /// Границы речи из нативного GigaAM VAD (только для v4).
+    private func vadBoundaries(for wavURL: URL) -> [(start: Double, end: Double)]? {
+        guard let model = ModelStore.shared.model(named: ModelStore.shared.activeModelID),
+              model.inferenceType == .bundledGiga4,
+              let cli = Bundle.main.path(forResource: "gigaam4-cli", ofType: nil),
+              let resources = Bundle.main.resourceURL else { return nil }
+        let dir = resources.appendingPathComponent(model.fileName).path
+        guard FileManager.default.fileExists(atPath: dir + "/vad.onnx") else { return nil }
+        let output = runCLIProcess(cli, arguments: ["-m", dir, "--vad-boundaries", wavURL.path])
+        return Self.parseVADBoundaries(output)
+    }
+
+    /// Разбор JSON от `gigaam4-cli --vad-boundaries`. Чистая функция для тестов.
+    static func parseVADBoundaries(_ output: String) -> [(start: Double, end: Double)]? {
+        guard let data = output.data(using: .utf8),
+              let json = try? JSONSerialization.jsonObject(with: data),
+              let object = json as? [String: Any],
+              let raw = object["boundaries"] as? [[Double]] else { return nil }
+        let boundaries = raw.compactMap { pair -> (Double, Double)? in
+            guard pair.count == 2, pair[1] > pair[0] else { return nil }
+            return (pair[0], pair[1])
+        }
+        return boundaries.isEmpty ? nil : boundaries
+    }
+
+    /// Упаковывает VAD-границы в окна не длиннее `maxWindow` с overlap.
+    /// Чистая функция — покрыта smoke-тестом.
+    static func hybridWindows(
+        boundaries: [(start: Double, end: Double)],
+        totalDuration: Double,
+        maxWindow: Double = 24.25,
+        overlap: Double = AudioCapture.chunkOverlapSeconds,
+        trailingPad: Double = 0.2
+    ) -> [(start: Double, end: Double)] {
+        guard !boundaries.isEmpty, totalDuration > 0 else { return [] }
+        var windows: [(start: Double, end: Double)] = []
+        var index = 0
+        while index < boundaries.count {
+            let start = max(0, boundaries[index].start - overlap)
+            var end = min(totalDuration, boundaries[index].end + trailingPad)
+            var last = index
+            while last + 1 < boundaries.count,
+                  boundaries[last + 1].end + trailingPad - start <= maxWindow {
+                last += 1
+                end = min(totalDuration, boundaries[last].end + trailingPad)
+            }
+            if end - start > maxWindow { end = start + maxWindow }
+            windows.append((start, min(end, totalDuration)))
+            index = last + 1
+        }
+        return windows
+    }
+
+    /// VAD-окна для v4; при любой проблеме — старый pause-aware чанкер.
+    private func chunkRanges(
+        inputFile: AVAudioFile,
+        sourceURL: URL,
+        totalFrames: Int64,
+        sampleRate: Double
+    ) -> [ChunkRange] {
+        let totalDuration = Double(totalFrames) / sampleRate
+        if let boundaries = vadBoundaries(for: sourceURL) {
+            let windows = Self.hybridWindows(boundaries: boundaries, totalDuration: totalDuration)
+            var ranges: [ChunkRange] = []
+            var covered: Int64 = 0
+            for window in windows {
+                let start = max(0, Int64((window.start * sampleRate).rounded()))
+                let end = min(totalFrames, Int64((window.end * sampleRate).rounded()))
+                guard end > start else { continue }
+                ranges.append(ChunkRange(startFrame: start, endFrame: end, coveredFrame: covered))
+                covered = end
+            }
+            if !ranges.isEmpty {
+                AppLogger.shared.info("Recognition", "Гибридный чанкинг VAD",
+                                      details: "\(boundaries.count) границ, \(ranges.count) окон")
+                return ranges
+            }
+        }
+
+        let chunkSizeInSeconds: Double = 25.0
+        var ranges: [ChunkRange] = []
+        var covered: Int64 = 0
+        while covered < totalFrames {
+            let overlapFrames = Int64(Self.chunkOverlapSeconds * sampleRate)
+            let start = max(0, covered - overlapFrames)
+            let newAudioFrames = Int64((chunkSizeInSeconds - Self.chunkOverlapSeconds) * sampleRate)
+            let maxEnd = min(totalFrames, covered + newAudioFrames)
+            let nominalEnd = min(maxEnd, covered + Int64(chunkSizeInSeconds * sampleRate))
+            let end = Self.pauseAwareChunkEnd(in: inputFile, from: covered,
+                                              nominalEnd: nominalEnd, maximumEnd: maxEnd,
+                                              totalFrames: totalFrames, sampleRate: sampleRate)
+            ranges.append(ChunkRange(startFrame: start, endFrame: end, coveredFrame: covered))
+            covered = end
+        }
+        return ranges
+    }
+
     private func processLongFileInChunks(fileURL: URL, isFileImport: Bool, audioDurationSec: Double, completion: (() -> Void)? = nil) {
         let processStartTime = Date()
         let tempWavURL = FileManager.default.temporaryDirectory.appendingPathComponent("temp_file_full.wav")
@@ -503,23 +608,20 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
         if realAudioSecs >= 60.0 { durationFormatted = L10n.format("%.0f мин", realAudioSecs / 60.0) }
         else { durationFormatted = L10n.format("%.0f сек", realAudioSecs.rounded()) }
         
-        let chunkSizeInSeconds: Double = 25.0
-        
+        let ranges = chunkRanges(inputFile: inputFile, sourceURL: sourceURL,
+                                 totalFrames: totalFrames, sampleRate: sampleRate)
+
         var accumulatedText: [String] = []
         var accumulatedWords: [TimedWord] = []
         var accumulatedWordTexts: [String] = []
         let targetFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16000, channels: 1, interleaved: false)!
         
         var chunkIndex = 0
-        var coveredThroughFrame: Int64 = 0
-        while coveredThroughFrame < totalFrames {
+        for range in ranges {
             autoreleasepool {
-                let overlapFrames = Int64(Self.chunkOverlapSeconds * sampleRate)
-                let chunkStartFrame = max(0, coveredThroughFrame - overlapFrames)
-                let newAudioFrames = Int64((chunkSizeInSeconds - Self.chunkOverlapSeconds) * sampleRate)
-                let maxEndFrame = min(totalFrames, coveredThroughFrame + newAudioFrames)
-                let nominalEndFrame = min(maxEndFrame, coveredThroughFrame + Int64(chunkSizeInSeconds * sampleRate))
-                let chunkEndFrame = Self.pauseAwareChunkEnd(in: inputFile, from: coveredThroughFrame, nominalEnd: nominalEndFrame, maximumEnd: maxEndFrame, totalFrames: totalFrames, sampleRate: sampleRate)
+                let chunkStartFrame = range.startFrame
+                let chunkEndFrame = range.endFrame
+                let coveredThroughFrame = range.coveredFrame
                 let frameCountToRead = AVAudioFrameCount(chunkEndFrame - chunkStartFrame)
                 
                 inputFile.framePosition = chunkStartFrame
@@ -552,7 +654,6 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
                         OverlayPanelManager.shared.keepFront()
                     }
                 }
-                coveredThroughFrame = chunkEndFrame
                 chunkIndex += 1
             }
         }
@@ -983,7 +1084,8 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
             let sampleRate = inputFile.processingFormat.sampleRate
             let realAudioSecs = Double(totalFrames) / sampleRate
 
-            let chunkSizeInSeconds: Double = 25.0
+            let ranges = self.chunkRanges(inputFile: inputFile, sourceURL: audioURL,
+                                           totalFrames: totalFrames, sampleRate: sampleRate)
 
             var accumulatedText: [String] = []
             var accumulatedWords: [TimedWord] = []
@@ -991,15 +1093,11 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
             let targetFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16000, channels: 1, interleaved: false)!
 
             var chunkIndex = 0
-            var coveredThroughFrame: Int64 = 0
-            while coveredThroughFrame < totalFrames {
+            for range in ranges {
                 autoreleasepool {
-                    let overlapFrames = Int64(Self.chunkOverlapSeconds * sampleRate)
-                    let chunkStartFrame = max(0, coveredThroughFrame - overlapFrames)
-                    let newAudioFrames = Int64((chunkSizeInSeconds - Self.chunkOverlapSeconds) * sampleRate)
-                    let maxEndFrame = min(totalFrames, coveredThroughFrame + newAudioFrames)
-                    let nominalEndFrame = min(maxEndFrame, coveredThroughFrame + Int64(chunkSizeInSeconds * sampleRate))
-                    let chunkEndFrame = Self.pauseAwareChunkEnd(in: inputFile, from: coveredThroughFrame, nominalEnd: nominalEndFrame, maximumEnd: maxEndFrame, totalFrames: totalFrames, sampleRate: sampleRate)
+                    let chunkStartFrame = range.startFrame
+                    let chunkEndFrame = range.endFrame
+                    let coveredThroughFrame = range.coveredFrame
                     let frameCountToRead = AVAudioFrameCount(chunkEndFrame - chunkStartFrame)
 
                     inputFile.framePosition = chunkStartFrame
@@ -1031,7 +1129,6 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
                         self.fileProcessingProgress = min(1, Double(chunkEndFrame) / Double(totalFrames))
                         OverlayPanelManager.shared.keepFront()
                     }
-                    coveredThroughFrame = chunkEndFrame
                     chunkIndex += 1
                 }
             }

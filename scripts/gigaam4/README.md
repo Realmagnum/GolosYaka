@@ -52,7 +52,14 @@ mkdir -p ../GolosYaka/gigaam4
 rsync -a runtime_assets/ ../GolosYaka/gigaam4/
 ```
 
-`GolosYaka/gigaam4/` then contains `encoder.onnx` (242 MB), `weights_e2e.bin`,
+## 4. VAD
+
+```bash
+.venv/bin/python ../scripts/gigaam4/export_vad.py
+cp onnx_vad/vad.onnx ../GolosYaka/gigaam4/vad.onnx
+```
+
+`GolosYaka/gigaam4/` then contains `encoder.onnx` (242 MB), `vad.onnx` (7.7 MB), `weights_e2e.bin`,
 `weights_raw.bin`, token pieces, `mel_fb.bin`, `hann.bin` and `meta.json`.
 
 ## 4. ONNX Runtime

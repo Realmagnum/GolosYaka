@@ -18,6 +18,11 @@ char* gigaam4_transcribe_wav(gigaam4_context* ctx, const char* wav_path, const c
                              int include_words);
 void gigaam4_string_free(char* value);
 
+// Runs the native GigaAM VAD over a WAV and returns a malloc'd JSON object:
+// {"duration": seconds, "boundaries": [[start, end], ...]}.
+// Free the result with gigaam4_string_free().
+char* gigaam4_vad_boundaries(const char* model_dir, const char* wav_path);
+
 
 #ifdef __cplusplus
 }
