@@ -93,6 +93,9 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
     static let shared = AudioCapture()
     
     private static let chunkOverlapSeconds = 0.75
+    /// Паузы короче этого значения оставляем как есть: RNN-T обучен на естественной
+    /// тишине, а сжатие таких пауз заставляет его терять короткие слова между ними.
+    private static let maxInternalPauseSeconds = 5.0
 
     /// Один кусок аудио для распознавания. `coveredFrame` — граница, до которой
     /// предыдущий кусок уже покрыл речь (для отбрасывания слов из overlap).
@@ -486,13 +489,16 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
     }
 
     /// Упаковывает VAD-границы в окна не длиннее `maxWindow` с overlap.
+    /// Длинная пауза между границами начинает новое окно: внутри окна остаётся
+    /// только естественная тишина, которую RNN-T распознаёт без потери слов.
     /// Чистая функция — покрыта smoke-тестом.
     static func hybridWindows(
         boundaries: [(start: Double, end: Double)],
         totalDuration: Double,
         maxWindow: Double = 24.25,
         overlap: Double = AudioCapture.chunkOverlapSeconds,
-        trailingPad: Double = 0.2
+        trailingPad: Double = 0.2,
+        maxInternalPause: Double = AudioCapture.maxInternalPauseSeconds
     ) -> [(start: Double, end: Double)] {
         guard !boundaries.isEmpty, totalDuration > 0 else { return [] }
         var windows: [(start: Double, end: Double)] = []
@@ -501,10 +507,12 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
             let start = max(0, boundaries[index].start - overlap)
             var end = min(totalDuration, boundaries[index].end + trailingPad)
             var last = index
-            while last + 1 < boundaries.count,
-                  boundaries[last + 1].end + trailingPad - start <= maxWindow {
+            while last + 1 < boundaries.count {
+                let next = boundaries[last + 1]
+                guard next.start - boundaries[last].end <= maxInternalPause,
+                      next.end + trailingPad - start <= maxWindow else { break }
                 last += 1
-                end = min(totalDuration, boundaries[last].end + trailingPad)
+                end = min(totalDuration, next.end + trailingPad)
             }
             if end - start > maxWindow { end = start + maxWindow }
             windows.append((start, min(end, totalDuration)))
@@ -519,7 +527,7 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
         sourceURL: URL,
         totalFrames: Int64,
         sampleRate: Double
-    ) -> [ChunkRange] {
+    ) -> (ranges: [ChunkRange], usedVAD: Bool) {
         let totalDuration = Double(totalFrames) / sampleRate
         if let boundaries = vadBoundaries(for: sourceURL) {
             let windows = Self.hybridWindows(boundaries: boundaries, totalDuration: totalDuration)
@@ -534,8 +542,8 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
             }
             if !ranges.isEmpty {
                 AppLogger.shared.info("Recognition", "Гибридный чанкинг VAD",
-                                      details: "\(boundaries.count) границ, \(ranges.count) окон")
-                return ranges
+                                      details: "\(boundaries.count) границ, \(ranges.count) окон, паузы не сжимаются")
+                return (ranges, true)
             }
         }
 
@@ -554,7 +562,7 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
             ranges.append(ChunkRange(startFrame: start, endFrame: end, coveredFrame: covered))
             covered = end
         }
-        return ranges
+        return (ranges, false)
     }
 
     private func processLongFileInChunks(fileURL: URL, isFileImport: Bool, audioDurationSec: Double, completion: (() -> Void)? = nil) {
@@ -608,8 +616,9 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
         if realAudioSecs >= 60.0 { durationFormatted = L10n.format("%.0f мин", realAudioSecs / 60.0) }
         else { durationFormatted = L10n.format("%.0f сек", realAudioSecs.rounded()) }
         
-        let ranges = chunkRanges(inputFile: inputFile, sourceURL: sourceURL,
-                                 totalFrames: totalFrames, sampleRate: sampleRate)
+        let chunkPlan = chunkRanges(inputFile: inputFile, sourceURL: sourceURL,
+                                    totalFrames: totalFrames, sampleRate: sampleRate)
+        let ranges = chunkPlan.ranges
 
         var accumulatedText: [String] = []
         var accumulatedWords: [TimedWord] = []
@@ -630,7 +639,8 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
                 
                 let chunkWavURL = FileManager.default.temporaryDirectory.appendingPathComponent("temp_chunk_\(chunkIndex).wav")
                 if writeBufferToWav(buffer: pcmBuffer, targetFormat: targetFormat, outputURL: chunkWavURL) {
-                    let chunkResult = runCLIOnWav(wavURL: chunkWavURL, initialPrompt: accumulatedText.last)
+                    let chunkResult = runCLIOnWav(wavURL: chunkWavURL, initialPrompt: accumulatedText.last,
+                                                  skipSilenceClamping: chunkPlan.usedVAD)
                     let chunkText = Self.removeBoundaryDuplicate(previous: accumulatedWordTexts.joined(separator: " "), current: chunkResult.text)
                     if !chunkText.isEmpty && chunkText != L10n.tr("Речь не распознана") && chunkText != "Речь не распознана" { accumulatedText.append(chunkText) }
                     if chunkResult.words.isEmpty {
@@ -1084,8 +1094,9 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
             let sampleRate = inputFile.processingFormat.sampleRate
             let realAudioSecs = Double(totalFrames) / sampleRate
 
-            let ranges = self.chunkRanges(inputFile: inputFile, sourceURL: audioURL,
-                                           totalFrames: totalFrames, sampleRate: sampleRate)
+            let chunkPlan = self.chunkRanges(inputFile: inputFile, sourceURL: audioURL,
+                                              totalFrames: totalFrames, sampleRate: sampleRate)
+            let ranges = chunkPlan.ranges
 
             var accumulatedText: [String] = []
             var accumulatedWords: [TimedWord] = []
@@ -1106,7 +1117,8 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
 
                     let chunkWavURL = FileManager.default.temporaryDirectory.appendingPathComponent("retranscribe_chunk_\(chunkIndex).wav")
                     if self.writeBufferToWav(buffer: pcmBuffer, targetFormat: targetFormat, outputURL: chunkWavURL) {
-                        let chunkResult = self.runCLIOnWav(wavURL: chunkWavURL, initialPrompt: accumulatedText.last)
+                        let chunkResult = self.runCLIOnWav(wavURL: chunkWavURL, initialPrompt: accumulatedText.last,
+                                                           skipSilenceClamping: chunkPlan.usedVAD)
                         let chunkText = Self.removeBoundaryDuplicate(previous: accumulatedWordTexts.joined(separator: " "), current: chunkResult.text)
                         if !chunkText.isEmpty && chunkText != L10n.tr("Речь не распознана") && chunkText != "Речь не распознана" {
                             accumulatedText.append(chunkText)
@@ -1529,7 +1541,8 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
         return ClampedAudioResult(url: outURL, mappings: mappings)
     }
     
-    private func runCLIOnWav(wavURL: URL, initialPrompt: String? = nil) -> (text: String, words: [TimedWord]) {
+    private func runCLIOnWav(wavURL: URL, initialPrompt: String? = nil,
+                             skipSilenceClamping: Bool = false) -> (text: String, words: [TimedWord]) {
         let store = ModelStore.shared
         guard let model = store.model(named: store.activeModelID) else { return ("", []) }
 
@@ -1538,9 +1551,11 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
             return runRemoteOpenAITranscription(wavURL: wavURL, endpoint: url, model: model)
         }
 
-        // 2. Встроенные модели GigaAM: v4 (gigaam4-cli) и v3 (transcribe-cli)
+        // 2. Встроенные модели GigaAM: v4 (gigaam4-cli) и v3 (transcribe-cli).
+        // VAD-окна уже вырезаны по речевым границам: сжатие внутренних пауз в них
+        // заставляет RNN-T терять короткие слова, поэтому его пропускаем.
         if model.isBundled {
-            let clamped = Self.clampSilences(wavURL: wavURL)
+            let clamped = skipSilenceClamping ? nil : Self.clampSilences(wavURL: wavURL)
             let effectiveWavURL = clamped?.url ?? wavURL
             let v3Command: (String, [String])? = {
                 guard let cli = Bundle.main.path(forResource: "transcribe-cli", ofType: nil),

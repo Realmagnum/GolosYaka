@@ -400,6 +400,26 @@ do {
     r.expect(empty.isEmpty, "Без VAD-границ гибрид не применяется")
 }
 
+// Паузы: длинные режут окно, короткие остаются внутри — между ними RNN-T не теряет слова
+do {
+    let split = AudioCapture.hybridWindows(boundaries: [(0, 2), (10, 12)], totalDuration: 13)
+    r.expectEqual(split.count, 2, "Пауза 8 с начинает новое VAD-окно")
+    r.expect(abs(split[0].end - 2.2) < 0.001, "Первое окно заканчивается на границе речи + pad")
+    r.expect(abs(split[1].start - 9.25) < 0.001, "Второе окно начинается с overlap после паузы")
+
+    // Реальная запись: 0.8 с и 1.56 с между речевыми сегментами — всё одно окно.
+    let joined = AudioCapture.hybridWindows(
+        boundaries: [(0.8, 2.4), (2.6, 4.08), (5.64, 6.44), (7.24, 7.88)],
+        totalDuration: 9
+    )
+    r.expectEqual(joined.count, 1, "Короткие паузы не дробят окно")
+    r.expect(abs(joined[0].end - 8.08) < 0.001, "Окно сохраняет речь по обе стороны короткой паузы")
+
+    let custom = AudioCapture.hybridWindows(boundaries: [(0, 2), (6, 8)], totalDuration: 9,
+                                            maxInternalPause: 10)
+    r.expectEqual(custom.count, 1, "Явный порог внутренней паузы уважается")
+}
+
 // Каталог моделей: GigaAM v4 по умолчанию, v3 остаётся для сравнения
 do {
     let catalog = ModelStore.builtinCatalog
