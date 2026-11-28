@@ -14,7 +14,8 @@ They were produced on 27 Nov 2026 from the recordings in
 | `comparison_raw.json` | same for the raw head |
 | `models_compare.json` | 40-clip GigaAM-v4 vs Multilingual-v2 comparison (full texts) |
 | `vendor_comparison.json` | vendor WER deltas, term rates per 1000 words, short/long punctuation, weak-reference caveat |
-| `chunker_ab.json` | 20-file A/B: app pause-aware chunker vs native VAD default vs tuned (texts + punctuation stats) |
+| `chunker_ab.json` | 20-file A/B: app pause-aware chunker (int8) vs native VAD default vs tuned (texts + punctuation stats) |
+| `chunker_ab_fp32.json` | same A/B with the FP32 chunker encoder, to rule out quantization |
 
 The per-item JSONL (`v4_results.jsonl`, ~1500 rows with full transcripts and word
 timings) is intentionally not committed: it is the user's private dictation log.
