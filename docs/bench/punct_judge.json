@@ -1,0 +1,953 @@
+{
+  "files": 30,
+  "model": "QNF-Strata-UD-Q3-XXS-DFlash2-256k-1slot-UNC",
+  "variants": {
+    "chunked": {
+      "mean_score": 3.8,
+      "total_false_breaks": 9,
+      "total_missed_breaks": 13,
+      "total_runons": 2,
+      "wins": 12
+    },
+    "hybrid": {
+      "mean_score": 4.23,
+      "total_false_breaks": 5,
+      "total_missed_breaks": 10,
+      "total_runons": 4,
+      "wins": 19
+    },
+    "native_tuned": {
+      "mean_score": 3.63,
+      "total_false_breaks": 23,
+      "total_missed_breaks": 8,
+      "total_runons": 2,
+      "wins": 15
+    },
+    "native_default": {
+      "mean_score": 2,
+      "total_false_breaks": 102,
+      "total_missed_breaks": 3,
+      "total_runons": 1,
+      "wins": 0
+    }
+  },
+  "pairwise": {
+    "chunked_vs_native_tuned": {
+      "wins": 12,
+      "losses": 10,
+      "ties": 8
+    },
+    "hybrid_vs_native_tuned": {
+      "wins": 15,
+      "losses": 9,
+      "ties": 6
+    },
+    "chunked_vs_hybrid": {
+      "wins": 6,
+      "losses": 13,
+      "ties": 11
+    }
+  },
+  "per_file": [
+    {
+      "id": "EB7EC5F8-15DF-485B-BB6F-A6D3E3E53689",
+      "duration": 20.0,
+      "scores": {
+        "chunked": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 2,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 1,
+          "false_breaks": 4,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "DD8A2829-F1FA-4D32-83B2-610A37BDE97B",
+      "duration": 20.6,
+      "scores": {
+        "native_default": {
+          "score": 2,
+          "false_breaks": 3,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 3,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "916FA260-0E09-423F-A24E-6B1689ED9A87",
+      "duration": 21.2,
+      "scores": {
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 2,
+          "false_breaks": 2,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "0E602490-FA18-4B0B-A10B-E4E5D79083BF",
+      "duration": 22.0,
+      "scores": {
+        "chunked": {
+          "score": 2,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 2,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 4,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "4A82349A-7B24-4097-9CCC-AD0A8C573184",
+      "duration": 22.8,
+      "scores": {
+        "chunked": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 3,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 4,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "51224D37-EDA3-4129-A276-98A89873F27E",
+      "duration": 23.2,
+      "scores": {
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 2,
+          "false_breaks": 3,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "27EA9F7E-C5FB-41CF-BA03-9616039AFCEC",
+      "duration": 23.9,
+      "scores": {
+        "native_default": {
+          "score": 1,
+          "false_breaks": 4,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 2,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "3FD5141A-27C8-46A6-81E0-396497AA14AE",
+      "duration": 24.4,
+      "scores": {
+        "native_tuned": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 1,
+          "false_breaks": 4,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 3,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "877CAF00-3A72-42D6-A9EE-5886E1460880",
+      "duration": 25.2,
+      "scores": {
+        "native_default": {
+          "score": 2,
+          "false_breaks": 3,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 4,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 3,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 1
+        },
+        "chunked": {
+          "score": 4,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 1
+        }
+      }
+    },
+    {
+      "id": "D5820897-C778-4E7F-8BC4-BB0AB6B4A936",
+      "duration": 25.6,
+      "scores": {
+        "native_default": {
+          "score": 2,
+          "false_breaks": 3,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "9635312D-30B6-432C-81A6-25D9A55FE182",
+      "duration": 26.1,
+      "scores": {
+        "chunked": {
+          "score": 4,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 2,
+          "false_breaks": 5,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 3,
+          "false_breaks": 1,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "4E90DBDB-EB5D-41AE-B4C8-D5EB23441D2B",
+      "duration": 26.8,
+      "scores": {
+        "native_default": {
+          "score": 4,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 4,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 4,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "7FC78F91-E981-4E35-A8DA-AE5FCF85DB69",
+      "duration": 27.9,
+      "scores": {
+        "hybrid": {
+          "score": 4,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 3,
+          "false_breaks": 0,
+          "missed_breaks": 2,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 2,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 3,
+          "false_breaks": 0,
+          "missed_breaks": 2,
+          "runons": 1
+        }
+      }
+    },
+    {
+      "id": "CAAD0F26-34E4-4D59-B826-DE5B12D9B790",
+      "duration": 28.5,
+      "scores": {
+        "native_default": {
+          "score": 2,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 3,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 1
+        },
+        "chunked": {
+          "score": 2,
+          "false_breaks": 1,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 4,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "046D0E6D-EC10-4B7F-92D9-1F466BB7385A",
+      "duration": 29.2,
+      "scores": {
+        "hybrid": {
+          "score": 2,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 1
+        },
+        "chunked": {
+          "score": 3,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 4,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "464FCAD7-A050-4091-B2C0-43B1B92BF523",
+      "duration": 30.2,
+      "scores": {
+        "hybrid": {
+          "score": 2,
+          "false_breaks": 1,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 4,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 3,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 2,
+          "false_breaks": 2,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "9A896DED-EA09-497C-9005-58AC05AAB813",
+      "duration": 31.3,
+      "scores": {
+        "native_tuned": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 2,
+          "false_breaks": 3,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 4,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 4,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "F54C30D9-1832-4C72-B002-B23446056B94",
+      "duration": 32.2,
+      "scores": {
+        "native_tuned": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 1,
+          "false_breaks": 4,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 2,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "B8DB3899-97E7-484B-A151-E0CD4982304F",
+      "duration": 33.9,
+      "scores": {
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 1,
+          "false_breaks": 8,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 4,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 3,
+          "false_breaks": 2,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "F9CCAF58-81AD-490B-8B7F-57936DC8E264",
+      "duration": 35.2,
+      "scores": {
+        "chunked": {
+          "score": 2,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 1
+        },
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 3,
+          "false_breaks": 1,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 2,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 1
+        }
+      }
+    },
+    {
+      "id": "B491686B-EB89-4578-A8FD-A93FF43CC46F",
+      "duration": 37.2,
+      "scores": {
+        "native_default": {
+          "score": 2,
+          "false_breaks": 3,
+          "missed_breaks": 0,
+          "runons": 1
+        },
+        "chunked": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "4D8734CB-677A-4AAD-8A23-C61C780DB396",
+      "duration": 40.2,
+      "scores": {
+        "native_default": {
+          "score": 2,
+          "false_breaks": 4,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 3,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 2,
+          "false_breaks": 4,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "72964C9C-2103-4007-9DE5-68DC1EC059F9",
+      "duration": 42.5,
+      "scores": {
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 1,
+          "false_breaks": 6,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 4,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 2,
+          "false_breaks": 3,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "6691505A-1FC2-44AF-9D5F-268E169AF433",
+      "duration": 44.9,
+      "scores": {
+        "native_default": {
+          "score": 3,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 4,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 1
+        },
+        "chunked": {
+          "score": 2,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "C8B0C1BB-1E1D-42B1-9A1A-CE813BF32F09",
+      "duration": 49.1,
+      "scores": {
+        "native_default": {
+          "score": 1,
+          "false_breaks": 6,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 4,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 2,
+          "false_breaks": 3,
+          "missed_breaks": 1,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "C3111741-206B-463B-8385-327DAEBAA8A2",
+      "duration": 52.8,
+      "scores": {
+        "chunked": {
+          "score": 3,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 2,
+          "false_breaks": 4,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "67AB8DD4-A7E2-4BF7-8354-5EC33F7F0BE6",
+      "duration": 56.4,
+      "scores": {
+        "native_default": {
+          "score": 1,
+          "false_breaks": 8,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 4,
+          "false_breaks": 0,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 3,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 2,
+          "false_breaks": 1,
+          "missed_breaks": 1,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "9D44D582-67A9-4F6A-8C42-E089A7A1D0BE",
+      "duration": 62.4,
+      "scores": {
+        "hybrid": {
+          "score": 4,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 1,
+          "false_breaks": 8,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 2,
+          "false_breaks": 1,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "BF34181C-F9C0-4AAF-B46E-2FF14DE98B37",
+      "duration": 67.7,
+      "scores": {
+        "chunked": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_tuned": {
+          "score": 2,
+          "false_breaks": 4,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 3,
+          "false_breaks": 2,
+          "missed_breaks": 1,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 1,
+          "false_breaks": 8,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    },
+    {
+      "id": "8D5C4CA8-9978-4712-9C8D-5BBE3F0B22B7",
+      "duration": 80.7,
+      "scores": {
+        "native_tuned": {
+          "score": 2,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "native_default": {
+          "score": 3,
+          "false_breaks": 2,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "chunked": {
+          "score": 4,
+          "false_breaks": 1,
+          "missed_breaks": 0,
+          "runons": 0
+        },
+        "hybrid": {
+          "score": 5,
+          "false_breaks": 0,
+          "missed_breaks": 0,
+          "runons": 0
+        }
+      }
+    }
+  ]
+}

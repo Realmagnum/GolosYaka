@@ -19,6 +19,8 @@ They were produced on 27 Nov 2026 from the recordings in
 | `hybrid_ab.json` | VAD-boundary hybrid packed into ≤24.25 s windows, same 20 files |
 | `chunker_metrics.json` | aggregate punctuation + term rates per 1000 words for all four variants |
 | `noisy_probe.json` | two noisy files: chunked / +clamp / native default / native tuned word counts and texts |
+| `segment_eval.json` | 100 files (61 min): chunked / hybrid / native default / native tuned texts and stats |
+| `punct_judge.json` | 30-file LLM punctuation judge: scores, false/missed breaks, run-ons, pairwise wins |
 
 The per-item JSONL (`v4_results.jsonl`, ~1500 rows with full transcripts and word
 timings) is intentionally not committed: it is the user's private dictation log.

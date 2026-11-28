@@ -19,6 +19,8 @@ Python 3.13, `ffmpeg` and a venv with torch/transformers/onnxruntime (see
 | `hybrid_ab.py` | VAD boundaries packed into ≤24.25 s windows (hybrid) vs chunked/tuned |
 | `chunker_metrics.py` | punctuation and term-rate aggregate for all segmentation variants |
 | `probe_noisy.py` | word-count probe: chunked vs +clamp vs native default/tuned |
+| `segment_eval.py` | 100-file unified run: chunked / hybrid / native default / native tuned |
+| `punct_judge.py` | LLM punctuation judge (rubric: syntax, not pauses) over the 100-file set |
 | `onnx_run.py` | minimal ONNX Runtime runner used while validating the C++ helper |
 | `export_assets.py` | dumps RNN-T head weights, token pieces, mel filterbank |
 
