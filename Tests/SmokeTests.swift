@@ -452,6 +452,11 @@ do {
     r.expectEqual(ModelStore.defaultModelID, expectedDefault, "Модель по умолчанию соответствует поддержке v4")
     r.expectEqual(ModelStore.shared.selectableModels.contains { $0.id == RecognitionModel.russianGigaAM4.id },
                   ModelStore.supportsGigaAM4, "Выбор v4 показывается только там, где helper запустится")
+    // v3 не входит в DMG: она скачивается при явном выборе.
+    r.expect(!RecognitionModel.russianGigaAM.isBundled, "GigaAM v3 не поставляется в бандле")
+    r.expect(RecognitionModel.russianGigaAM.downloadURL != nil, "GigaAM v3 доступна для загрузки по требованию")
+    r.expectEqual(RecognitionModel.russianGigaAM.inferenceType.rawValue, InferenceType.bundledCLI.rawValue,
+                  "Скачанная v3 запускается через transcribe-cli")
 }
 
 // Паузы: длинные режут окно, короткие остаются внутри — между ними RNN-T не теряет слова

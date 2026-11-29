@@ -162,7 +162,7 @@ stage_bundle() {
         return 1
     fi
     local required
-    for required in ffmpeg whisper-cli transcribe-cli gigaam.gguf; do
+    for required in ffmpeg whisper-cli transcribe-cli; do
         if [[ ! -s "$GOLOSYAKA_RESOURCES_SRC/$required" ]]; then
             echo "❌ Отсутствует обязательный ресурс: $GOLOSYAKA_RESOURCES_SRC/$required" >&2
             return 1
@@ -185,7 +185,13 @@ stage_bundle() {
     echo "==> Копирование ресурсов реальными файлами (без симлинков): $GOLOSYAKA_RESOURCES_SRC"
     # --copy-links разворачивает симлинки старого dev-бандла, --exclude .lproj —
     # локализации генерируются из String Catalog ниже.
-    rsync -a --copy-links --exclude '*.lproj' --exclude '.DS_Store' --exclude 'README.md' \
+    # GigaAM v3 (~261 МБ) не входит в релиз: она скачивается при выборе модели.
+    # Для офлайн-разработки можно вернуть её в бандл: GOLOSYAKA_BUNDLE_V3=1.
+    local -a exclude=(--exclude '*.lproj' --exclude '.DS_Store' --exclude 'README.md')
+    if [[ "${GOLOSYAKA_BUNDLE_V3:-0}" != "1" ]]; then
+        exclude+=(--exclude 'gigaam.gguf')
+    fi
+    rsync -a --copy-links "${exclude[@]}" \
         "$GOLOSYAKA_RESOURCES_SRC"/ "$resources"/
 
     # Генерируем актуальную иконку AppIcon.icns и AppLogo.png из репозитория,

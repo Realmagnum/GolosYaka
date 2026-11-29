@@ -37,11 +37,14 @@ GOLOSYAKA_RESOURCES_DIR=/Applications/GolosYaka.app/Contents/Resources \
 с обоими slices, а не только universal Swift executable.
 
 Каталог ресурсов должен содержать: `ffmpeg`, `whisper-cli`, `transcribe-cli`,
-`gigaam.gguf`, `AppIcon.icns`, `Assets.car`. Для GigaAM v4 сборка сама добавляет
+`AppIcon.icns`. Для GigaAM v4 сборка сама добавляет
 `gigaam4-cli`, каталог `gigaam4/` и `libonnxruntime.1.dylib` (см.
-`scripts/gigaam4/README.md`). Dev-сборка допускает отсутствие v4; релизная сборка
-останавливается при отсутствии необходимых компонентов. Скрипт копирует ресурсы через
-`rsync --copy-links` и падает, если в бандле остался хоть один симлинк
+`scripts/gigaam4/README.md`). GigaAM v3 (`gigaam.gguf`, ~261 МБ) **не входит в релиз**:
+она скачивается при явном выборе модели. Для офлайн-разработки её можно оставить
+в dev-бандле через `GOLOSYAKA_BUNDLE_V3=1`. Dev-сборка допускает отсутствие v4;
+релизная сборка останавливается при отсутствии необходимых компонентов. Скрипт
+копирует ресурсы через `rsync --copy-links` и падает, если в бандле остался хоть
+один симлинк
 (`codesign --verify` на таких бандлах даёт
 `invalid destination for symbolic link in bundle`).
 

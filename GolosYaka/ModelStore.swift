@@ -83,10 +83,10 @@ extension RecognitionModel {
         name: "RecognitionModel.Russian",
         systemName: "GigaAM v3",
         languageCode: "ru",
-        fileName: "gigaam",
-        isBundled: true,
-        sizeMB: 273,
-        downloadURL: nil,
+        fileName: "gigaam.gguf",
+        isBundled: false,
+        sizeMB: 261,
+        downloadURL: URL(string: "https://huggingface.co/memoravox/gigaam-v3-e2e-rnnt-gguf/resolve/main/gigaam-v3-e2e-rnnt-Q8_0.gguf"),
         inferenceType: .bundledCLI
     )
     static let englishTurbo = RecognitionModel(
@@ -185,6 +185,15 @@ final class ModelStore: NSObject, ObservableObject {
         session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
         loadCustomModels()
         migrateToGigaAM4IfNeeded()
+        prepareCompatibilityModelIfNeeded()
+    }
+
+    /// На macOS 13 v4 недоступна, поэтому v3 — не «опция для сравнения»,
+    /// а рабочий движок. Загружаем её один раз, иначе диктовка молчит.
+    private func prepareCompatibilityModelIfNeeded() {
+        guard !Self.supportsGigaAM4,
+              !isDownloaded(RecognitionModel.russianGigaAM.id) else { return }
+        download(RecognitionModel.russianGigaAM.id)
     }
 
     /// One-time switch from v3 to v4 for users who never picked a model
@@ -210,6 +219,10 @@ final class ModelStore: NSObject, ObservableObject {
         set {
             UserDefaults.standard.set(newValue, forKey: "recognized.activeModel")
             objectWillChange.send()
+            // v3 поставляется отдельно: выбор модели и есть согласие на загрузку.
+            if newValue == RecognitionModel.russianGigaAM.id, !isDownloaded(newValue) {
+                download(newValue)
+            }
         }
     }
 
@@ -302,8 +315,8 @@ final class ModelStore: NSObject, ObservableObject {
 
     func localModelPath(for id: String) -> String? {
         guard let model = model(named: id) else { return nil }
-        if model.isBundled {
-            return Bundle.main.path(forResource: model.fileName, ofType: model.id == "ru_giga" ? "gguf" : nil)
+        if let bundled = Bundle.main.path(forResource: model.fileName, ofType: nil) {
+            return bundled
         }
         let path = modelsDir.appendingPathComponent(model.fileName).path
         return FileManager.default.fileExists(atPath: path) ? path : nil
@@ -316,6 +329,8 @@ final class ModelStore: NSObject, ObservableObject {
 
     func download(_ id: String) {
         guard let model = model(named: id), let url = model.downloadURL, !isDownloaded(id) else { return }
+        if downloadingID == id { return }
+        if downloadingID != nil { cancel() }
         downloadFailed = false
         downloadStatusState = .connecting
         downloadingID = id

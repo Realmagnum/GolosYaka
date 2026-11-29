@@ -1583,7 +1583,7 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
             }
             let v3Command: (String, [String])? = {
                 guard let cli = Bundle.main.path(forResource: "transcribe-cli", ofType: nil),
-                      let gguf = Bundle.main.path(forResource: RecognitionModel.russianGigaAM.fileName, ofType: "gguf") else {
+                      let gguf = store.localModelPath(for: RecognitionModel.russianGigaAM.id) else {
                     return nil
                 }
                 return (cli, ["-m", gguf, "--timestamps", "word", effectiveWavURL.path])
@@ -1601,28 +1601,38 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
                         command = v3Command
                     }
                 } else {
-                    AppLogger.shared.warn("Recognition", "GigaAM v4 helper unavailable or unsupported; using v3")
+                    AppLogger.shared.warn("Recognition", "GigaAM v4 helper unavailable or unsupported; using v3", details: Self.gigaam4EnvironmentDetails(cli: nil))
                     command = v3Command
                 }
             } else if let cli = Bundle.main.path(forResource: "transcribe-cli", ofType: nil),
-                      let modelPath = Bundle.main.path(forResource: model.fileName, ofType: "gguf") {
+                      let modelPath = store.localModelPath(for: model.id) {
                 command = (cli, ["-m", modelPath, "--timestamps", "word", effectiveWavURL.path])
             } else {
-                AppLogger.shared.error("Recognition", "transcribe-cli или встроенная модель не найдены в бандле")
+                AppLogger.shared.error("Recognition", "transcribe-cli или модель GigaAM v3 не найдены",
+                                       details: "cli=\(Bundle.main.path(forResource: "transcribe-cli", ofType: nil) ?? "missing"); model=\(store.localModelPath(for: RecognitionModel.russianGigaAM.id) ?? "not downloaded")")
                 command = nil
             }
             guard let (cliPath, arguments) = command else { return ("", []) }
-            var output = Self.runCLIProcess(cliPath, arguments: arguments)
+            let v4Result = Self.runCLIProcessResult(cliPath, arguments: arguments)
+            var output = v4Result.output
             // Missing files are not the only failure mode: dyld, incompatible
             // architecture/OS, corrupt assets or an inference error also fail.
             // A successful empty transcript still contains a text: record.
+            let hasTextRecord = output.components(separatedBy: .newlines).contains {
+                $0.trimmingCharacters(in: .whitespaces).hasPrefix("text:")
+            }
             if model.inferenceType == .bundledGiga4,
                cliPath != v3Command?.0,
-               !output.components(separatedBy: .newlines).contains(where: {
-                   $0.trimmingCharacters(in: .whitespaces).hasPrefix("text:")
-               }), let (fallbackCLI, fallbackArguments) = v3Command {
-                AppLogger.shared.warn("Recognition", "GigaAM v4 helper failed; falling back to v3")
-                output = Self.runCLIProcess(fallbackCLI, arguments: fallbackArguments)
+               !v4Result.succeeded || !hasTextRecord {
+                let details = Self.gigaam4EnvironmentDetails(cli: cliPath,
+                                                             status: v4Result.exitStatus,
+                                                             launchError: v4Result.launchError)
+                if let (fallbackCLI, fallbackArguments) = v3Command {
+                    AppLogger.shared.warn("Recognition", "GigaAM v4 failed; falling back to v3", details: details)
+                    output = Self.runCLIProcessResult(fallbackCLI, arguments: fallbackArguments).output
+                } else {
+                    AppLogger.shared.error("Recognition", "GigaAM v4 failed and GigaAM v3 is not available", details: details)
+                }
             }
             var rawWords = Self.parseGigaAMTokens(output)
             if let clamped {
@@ -1953,7 +1963,29 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
         return result
     }
 
-    static func runCLIProcess(_ executable: String, arguments: [String]) -> String {
+    static func gigaam4EnvironmentDetails(cli: String?, status: Int32? = nil, launchError: String? = nil) -> String {
+        var parts = ["macOS \(ProcessInfo.processInfo.operatingSystemVersionString)"]
+        #if arch(arm64)
+        parts.append("arch=arm64")
+        #else
+        parts.append("arch=x86_64")
+        #endif
+        parts.append("supportsGigaAM4=\(ModelStore.supportsGigaAM4)")
+        if let cli { parts.append("helper=\(cli)") }
+        if let status { parts.append("exit=\(status)") }
+        if let launchError { parts.append("launch=\(launchError)") }
+        return parts.joined(separator: "; ")
+    }
+
+    struct CLIRunResult {
+        let output: String
+        let exitStatus: Int32?
+        let launchError: String?
+
+        var succeeded: Bool { launchError == nil && exitStatus == 0 }
+    }
+
+    static func runCLIProcessResult(_ executable: String, arguments: [String]) -> CLIRunResult {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: executable)
         process.arguments = arguments
@@ -1966,9 +1998,18 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
             // can exceed the pipe capacity and otherwise deadlock waitUntilExit.
             let data = outputPipe.fileHandleForReading.readDataToEndOfFile()
             process.waitUntilExit()
-            guard process.terminationReason == .exit, process.terminationStatus == 0 else { return "" }
-            return String(data: data, encoding: .utf8) ?? ""
-        } catch { return "" }
+            let text = String(data: data, encoding: .utf8) ?? ""
+            let failed = process.terminationReason != .exit || process.terminationStatus != 0
+            return CLIRunResult(output: failed ? "" : text,
+                                exitStatus: process.terminationStatus,
+                                launchError: failed ? "terminationReason=\(process.terminationReason.rawValue)" : nil)
+        } catch {
+            return CLIRunResult(output: "", exitStatus: nil, launchError: error.localizedDescription)
+        }
+    }
+
+    static func runCLIProcess(_ executable: String, arguments: [String]) -> String {
+        runCLIProcessResult(executable, arguments: arguments).output
     }
     
     private func pasteToActiveApp() {
