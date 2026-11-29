@@ -1,90 +1,92 @@
-# GolosYaka 1.22.0 — новый голос, больше контроля
+# GolosYaka 1.22.0
 
-## 🇷🇺 Русский
+Если коротко: приложение перешло на GigaAM v4, длинные записи теперь режутся по границам речи, а в меню шаблонов можно сразу сказать, каким AI-провайдером обрабатывать текст — основным или резервным.
 
-**Локальное распознавание с GigaAM v4, бережная обработка длинных записей и выбор AI-провайдера прямо перед действием.**
+## Распознавание
 
-### 🎙 GigaAM v4: новое поколение локального распознавания
+На macOS 14 и новее по умолчанию работает GigaAM v4. Модель лежит внутри приложения, распознавание идёт на устройстве, аудио никуда не отправляется. Вместе с новой моделью появились таймстемпы отдельных слов.
 
-- **GigaAM v4 RNN-T (e2e)** — новая модель по умолчанию на совместимых Mac. Распознавание выполняется на устройстве: аудио не отправляется в облако.
-- Особое внимание — смешанной русской речи и английским IT-терминам. В исследовании проекта v4 чаще сохраняла названия технологий в исходном написании; результаты и ограничения сравнения открыто описаны в [отчёте](https://github.com/Realmagnum/GolosYaka/blob/main/docs/GIGAAM4-RESEARCH.md). Это наблюдения на тестовой выборке, а не обещание одинакового качества для любого аудио.
-- **GigaAM v3 не входит в DMG.** Если выберете её для сравнения или как совместимый вариант, приложение предложит скачать модель (~261 МБ) и сохранит её локально для дальнейшей офлайн-работы. При недоступности основного сервера загрузка автоматически переходит на зеркало `hf-mirror.com`; файл принимается только после сверки SHA-256.
+Про качество без обещаний: на нашей выборке из 1455 записей (7,46 часа) v4 заметно лучше держит английские IT-термины в русской речи — канонических написаний стало 87 → 179, ошибок транслитерации меньше на 43%. Это замер на конкретных записях, а не гарантия для любого аудио; как считали и где модель ошибается, видно в [отчёте](https://github.com/Realmagnum/GolosYaka/blob/main/docs/GIGAAM4-RESEARCH.md).
 
-### 🌊 Длинные записи — с учётом границ речи
+GigaAM v3 осталась в списке моделей, но больше не входит в DMG. Если выбрать её, приложение один раз скачает модель (~261 МБ) и сохранит локально — дальше можно работать офлайн. Если основной сервер недоступен, загрузка сама уйдёт на зеркало `hf-mirror.com`; файл принимается только после сверки SHA-256. На macOS 13 приложение и так работает через v3: v4 туда не ставится.
 
-- Гибридная сегментация использует GigaAM VAD для поиска участков речи и собирает их в окна до 25 секунд с перекрытием.
-- Уточнена обработка коротких слов между паузами: речь не должна теряться при объединении соседних участков.
-- Если VAD недоступен, используется прежний алгоритм нарезки.
+## Длинные записи
 
-### ✨ Основной или резервный AI — решаете вы
+Раньше длинный файл резался на куски по таймеру, и на границе могло пропасть слово. Теперь GigaAM VAD сначала находит участки речи, а нарезка собирает их в окна до 24,25 секунды с перекрытием 0,75 секунды — так речь не рвётся посреди фразы. Отдельно поправили случай коротких слов между паузами: они больше не теряются при склейке соседних участков.
 
-- Вверху меню шаблонов появился переключатель **«Основной / Резервный»**: в меню кнопки AI, при обработке выделения внутри программы и по глобальному сочетанию `⌥ ⇧ Space`.
-- Основной выбран при каждом открытии. Резервный можно вызвать **сразу**, не дожидаясь ошибки основного и не меняя постоянные настройки.
-- Ручной выбор работает независимо от автоматического failover и использует модель и параметры резервного провайдера.
-- Кэш учитывает выбранный маршрут, модель и параметры генерации; при автоматическом failover результат не сохраняется под именем основного провайдера.
-- Исправлен запуск шаблона клавишей Enter или цифрой для выделения внутри приложения.
+Если VAD по какой-то причине недоступен, работает старый алгоритм нарезки. Ничего не ломается, просто без новой логики.
 
-### 🛠 Небольшие, но важные улучшения
+## Основной или резервный AI
 
-- Расширено меню выбора модели: длинные названия не обрезаются.
-- Обновлены заставка и обозначение модели GigaAM v4.
-- Проверки сборки выявляют отсутствующие ресурсы до удаления предыдущего dev-бандла; релиз нельзя незаметно упаковать без необходимых компонентов v4.
+В меню шаблонов появился переключатель «Основной / Резервный». Он есть в трёх местах: в меню кнопки AI, в палитре обработки выделения внутри приложения и в глобальной палитре по `⌥ ⇧ Space`.
 
-### 📦 Установка и совместимость
+Меню всегда открывается на «Основном» — это поведение по умолчанию, глобальные настройки оно не меняет. Но если основной провайдер сегодня тупит, можно сразу отправить запрос резервному, не дожидаясь ошибки и не заходя в настройки. Резервный использует свою модель и свои параметры генерации.
 
-Этот релиз предназначен для **Apple Silicon (M1 и новее), macOS 13+**. В DMG входит только GigaAM v4; она требует macOS 14+. На macOS 13 приложение работает через GigaAM v3 — модель скачивается один раз при первом использовании (~261 МБ). Intel-сборка в этот релиз не входит.
+Кэш теперь помнит, каким маршрутом получен ответ, поэтому результат автоматического failover не выдаётся потом за ответ основного провайдера.
 
-Сборка подписана ad-hoc и не нотаризована. После переноса в Applications при необходимости выполните:
+Попутно починили запуск шаблона клавишами Enter и цифрами для выделения внутри приложения — раньше они могли не срабатывать.
+
+## Мелочи
+
+Выпадающий список моделей стал шире: длинные названия больше не обрезаются. Обновили заставку и бейдж модели. Сборка релиза теперь проверяет наличие нужных компонентов до того, как удалить предыдущий dev-бандл, — упаковать релиз без v4 незаметно не получится.
+
+## Установка
+
+Релиз для Apple Silicon (M1 и новее), macOS 13+. Intel-сборки в этот раз нет.
+
+Сборка подписана ad-hoc и не нотаризована, поэтому после переноса в Applications macOS может её не пустить. Тогда:
 
 ```bash
 xattr -cr /Applications/GolosYaka.app
 ```
 
-После обновления macOS может попросить заново выдать доступ к микрофону, Accessibility и сохранённым ключам в Keychain. Для Accessibility удалите старую запись приложения из списка и добавьте его заново.
+После обновления система, скорее всего, заново спросит доступ к микрофону, Универсальному доступу и сохранённым ключам в Keychain. Для Универсального доступа старую запись приложения лучше удалить из списка и добавить заново.
 
 ---
 
-## 🇬🇧 English
+# GolosYaka 1.22.0 (English)
 
-**On-device speech recognition with GigaAM v4, speech-aware long-recording segmentation, and an AI provider choice right before each action.**
+In short: the app now runs on GigaAM v4, long recordings are split along speech boundaries, and the template menu lets you pick the AI provider — primary or backup — right before the action.
 
-### 🎙 GigaAM v4: the next local recognition engine
+## Recognition
 
-- **GigaAM v4 RNN-T (e2e)** is the new default on compatible Macs. Recognition runs on your device; audio is not uploaded to the cloud.
-- The project's evaluation found better preservation of English technology names in Russian speech. See the [research report](https://github.com/Realmagnum/GolosYaka/blob/main/docs/GIGAAM4-RESEARCH.md) for methods and limitations. These are observations on a test corpus, not a universal accuracy guarantee.
-- **GigaAM v3 is not bundled in the DMG.** Select it for comparison or as the compatible option and the app offers a one-time ~261 MB download, stored locally for offline use. If the primary host is unreachable, the download automatically falls back to the `hf-mirror.com` mirror; a file is accepted only after its SHA-256 matches.
+On macOS 14 and later, GigaAM v4 is the default. The model ships inside the app, recognition runs on your Mac, and audio never leaves it. The new model also brings word-level timestamps.
 
-### 🌊 Speech-aware long recordings
+On quality, without promises: across 1,455 of our recordings (7.46 hours), v4 keeps English IT terms in Russian speech noticeably better — canonical spellings went from 87 to 179, transliteration errors dropped by 43%. That's a measurement on a specific corpus, not a guarantee for any audio; the [research report](https://github.com/Realmagnum/GolosYaka/blob/main/docs/GIGAAM4-RESEARCH.md) covers the method and where v4 still struggles.
 
-- Hybrid segmentation uses GigaAM VAD to locate speech, then packs it into overlapping windows of up to 25 seconds.
-- Refined handling of short words between pauses helps preserve speech when neighbouring regions are combined.
-- The previous chunker remains available as an automatic fallback when VAD is unavailable.
+GigaAM v3 is still in the model list but no longer part of the DMG. Pick it and the app downloads the model once (~261 MB), stores it locally, and works offline from then on. If the primary host is unreachable, the download falls back to the `hf-mirror.com` mirror, and a file is accepted only after its SHA-256 matches. On macOS 13 the app uses v3 anyway, since v4 doesn't run there.
 
-### ✨ Your choice: primary or backup AI
+## Long recordings
 
-- A **Primary / Backup** switch now appears above templates in the AI button menu, in-app selection palette, and global `⌥ ⇧ Space` palette.
-- Every menu opens with Primary selected. Choose Backup to send the action directly to it, without waiting for a primary failure or changing your saved settings.
-- Manual routing is independent of automatic failover and respects the backup provider's model and generation settings.
-- Cache identity includes the chosen route, model, and generation settings. Automatic-failover results are not cached under the primary provider's identity.
-- Fixed Enter/number-key template activation for in-app selections.
+Long files used to be chopped on a timer, which could cut a word in half. Now GigaAM VAD finds the speech first, and the chunker packs it into windows of up to 24.25 seconds with 0.75 seconds of overlap, so phrases stay intact. Short words between pauses also no longer get lost when neighbouring regions are merged.
 
-### 🛠 Polish and release safeguards
+If VAD isn't available for some reason, the old chunker still runs. Nothing breaks — you just don't get the new behaviour.
 
-- Wider model menus keep long model names readable.
-- Updated GigaAM v4 branding on the splash screen and model badge.
-- Build preflight checks catch missing resources before deleting the previous dev bundle; release packaging requires the v4 runtime components.
+## Primary or backup AI
 
-### 📦 Installation and compatibility
+A "Primary / Backup" switch now sits above the templates, in all three places: the AI button menu, the in-app selection palette, and the global `⌥ ⇧ Space` palette.
 
-This release targets **Apple Silicon (M1 or later), macOS 13+**. The DMG bundles GigaAM v4 only; it requires macOS 14+. On macOS 13 the app uses GigaAM v3, which is downloaded once on first use (~261 MB). An Intel build is not included in this release.
+The menu always opens on Primary — that's the default and it doesn't rewrite your settings. But if your primary provider is having a bad day, you can send the request straight to the backup instead of waiting for a failure or opening settings. The backup uses its own model and generation settings.
 
-This build is ad-hoc signed and is not notarized. After moving it to Applications, run this if macOS blocks the first launch:
+Cache entries now remember which route produced them, so an automatic-failover result won't later be served as if the primary had answered.
+
+We also fixed template activation with Enter and number keys for in-app selections, which could quietly do nothing.
+
+## Small stuff
+
+The model dropdown is wider — long names are readable again. The splash screen and model badge got updated for v4. And release packaging now checks for the required runtime files before deleting the previous dev bundle, so a build can't silently ship without v4.
+
+## Installation
+
+This release is for Apple Silicon (M1 or later), macOS 13+. There is no Intel build this time.
+
+It's ad-hoc signed and not notarized, so macOS may refuse the first launch after you move it to Applications:
 
 ```bash
 xattr -cr /Applications/GolosYaka.app
 ```
 
-After an update, macOS may request Microphone, Accessibility, or Keychain access again. For Accessibility, remove the old application entry and add it back.
+After an update, macOS will likely ask again for Microphone, Accessibility, and Keychain access. For Accessibility, remove the old app entry and add it back.
 
 ---
 
