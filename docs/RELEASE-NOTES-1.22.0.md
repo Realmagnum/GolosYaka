@@ -8,7 +8,7 @@
 
 - **GigaAM v4 RNN-T (e2e)** — новая модель по умолчанию на совместимых Mac. Распознавание выполняется на устройстве: аудио не отправляется в облако.
 - Особое внимание — смешанной русской речи и английским IT-терминам. В исследовании проекта v4 чаще сохраняла названия технологий в исходном написании; результаты и ограничения сравнения открыто описаны в [отчёте](https://github.com/Realmagnum/GolosYaka/blob/main/docs/GIGAAM4-RESEARCH.md). Это наблюдения на тестовой выборке, а не обещание одинакового качества для любого аудио.
-- **GigaAM v3 не входит в DMG.** Если выберете её для сравнения или как совместимый вариант, приложение предложит скачать модель (~261 МБ) и сохранит её локально для дальнейшей офлайн-работы.
+- **GigaAM v3 не входит в DMG.** Если выберете её для сравнения или как совместимый вариант, приложение предложит скачать модель (~261 МБ) и сохранит её локально для дальнейшей офлайн-работы. При недоступности основного сервера загрузка автоматически переходит на зеркало `hf-mirror.com`; файл принимается только после сверки SHA-256.
 
 ### 🌊 Длинные записи — с учётом границ речи
 
@@ -52,7 +52,7 @@ xattr -cr /Applications/GolosYaka.app
 
 - **GigaAM v4 RNN-T (e2e)** is the new default on compatible Macs. Recognition runs on your device; audio is not uploaded to the cloud.
 - The project's evaluation found better preservation of English technology names in Russian speech. See the [research report](https://github.com/Realmagnum/GolosYaka/blob/main/docs/GIGAAM4-RESEARCH.md) for methods and limitations. These are observations on a test corpus, not a universal accuracy guarantee.
-- **GigaAM v3 is not bundled in the DMG.** Select it for comparison or as the compatible option and the app offers a one-time ~261 MB download, stored locally for offline use.
+- **GigaAM v3 is not bundled in the DMG.** Select it for comparison or as the compatible option and the app offers a one-time ~261 MB download, stored locally for offline use. If the primary host is unreachable, the download automatically falls back to the `hf-mirror.com` mirror; a file is accepted only after its SHA-256 matches.
 
 ### 🌊 Speech-aware long recordings
 

@@ -457,6 +457,18 @@ do {
     r.expect(RecognitionModel.russianGigaAM.downloadURL != nil, "GigaAM v3 доступна для загрузки по требованию")
     r.expectEqual(RecognitionModel.russianGigaAM.inferenceType.rawValue, InferenceType.bundledCLI.rawValue,
                   "Скачанная v3 запускается через transcribe-cli")
+    // Основной источник и зеркало; модель принимается только по SHA-256.
+    r.expectEqual(ModelStore.sha256Hex(Data("abc".utf8)),
+                  "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+                  "SHA-256 известного образца")
+    let v3Sources = RecognitionModel.russianGigaAM.downloadSources
+    r.expectEqual(v3Sources.count, 2, "У v3 есть основной источник и зеркало")
+    r.expectEqual(v3Sources.first?.host, "huggingface.co", "Основной источник идёт первым")
+    r.expectEqual(v3Sources.last?.host, "hf-mirror.com", "Зеркало используется при сбое основного")
+    r.expectEqual(RecognitionModel.russianGigaAM.sha256?.count, 64, "У v3 закреплён SHA-256")
+    r.expect(RecognitionModel.englishTurbo.downloadSources.count == 2 &&
+             RecognitionModel.englishTurbo.sha256?.count == 64,
+             "Whisper-модели тоже имеют зеркало и SHA-256")
 }
 
 // Паузы: длинные режут окно, короткие остаются внутри — между ними RNN-T не теряет слова

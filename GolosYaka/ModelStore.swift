@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 enum InferenceType: String, Codable {
     case bundledCLI       // Встроенная GigaAM через transcribe-cli
@@ -16,6 +17,14 @@ struct RecognitionModel: Identifiable, Codable {
     var isBundled: Bool
     var sizeMB: Int
     var downloadURL: URL?
+    var mirrorURLs: [URL] = []
+    var sha256: String? = nil
+
+    /// Primary source first, then mirrors. A file is accepted only when its
+    /// SHA-256 matches, so a mirror cannot silently serve different weights.
+    var downloadSources: [URL] {
+        ([downloadURL].compactMap { $0 }) + mirrorURLs
+    }
     
     // Новые поля для кастомных инференсов
     var inferenceType: InferenceType = .localWhisperCLI
@@ -26,11 +35,13 @@ struct RecognitionModel: Identifiable, Codable {
     
     enum CodingKeys: String, CodingKey {
         case id, name, systemName, languageCode, fileName, isBundled, sizeMB, downloadURL
+        case mirrorURLs, sha256
         case inferenceType, endpointURL, modelIdentifier, apiKey, isCustom
     }
     
     init(id: String, name: String, systemName: String, languageCode: String, fileName: String,
          isBundled: Bool, sizeMB: Int, downloadURL: URL?,
+         mirrorURLs: [URL] = [], sha256: String? = nil,
          inferenceType: InferenceType = .localWhisperCLI,
          endpointURL: String? = nil, modelIdentifier: String? = nil, apiKey: String? = nil, isCustom: Bool = false) {
         self.id = id
@@ -41,6 +52,8 @@ struct RecognitionModel: Identifiable, Codable {
         self.isBundled = isBundled
         self.sizeMB = sizeMB
         self.downloadURL = downloadURL
+        self.mirrorURLs = mirrorURLs
+        self.sha256 = sha256
         self.inferenceType = inferenceType
         self.endpointURL = endpointURL
         self.modelIdentifier = modelIdentifier
@@ -58,6 +71,8 @@ struct RecognitionModel: Identifiable, Codable {
         isBundled = try container.decode(Bool.self, forKey: .isBundled)
         sizeMB = try container.decode(Int.self, forKey: .sizeMB)
         downloadURL = try container.decodeIfPresent(URL.self, forKey: .downloadURL)
+        mirrorURLs = try container.decodeIfPresent([URL].self, forKey: .mirrorURLs) ?? []
+        sha256 = try container.decodeIfPresent(String.self, forKey: .sha256)
         inferenceType = try container.decodeIfPresent(InferenceType.self, forKey: .inferenceType) ?? (isBundled ? .bundledCLI : .localWhisperCLI)
         endpointURL = try container.decodeIfPresent(String.self, forKey: .endpointURL)
         modelIdentifier = try container.decodeIfPresent(String.self, forKey: .modelIdentifier)
@@ -87,6 +102,8 @@ extension RecognitionModel {
         isBundled: false,
         sizeMB: 261,
         downloadURL: URL(string: "https://huggingface.co/memoravox/gigaam-v3-e2e-rnnt-gguf/resolve/main/gigaam-v3-e2e-rnnt-Q8_0.gguf"),
+        mirrorURLs: [URL(string: "https://hf-mirror.com/memoravox/gigaam-v3-e2e-rnnt-gguf/resolve/main/gigaam-v3-e2e-rnnt-Q8_0.gguf")].compactMap { $0 },
+        sha256: "78d63b47723b7f8d78c6113a6ef983b5a86e2a86f6c273e1f5cb6967b1c4467a",
         inferenceType: .bundledCLI
     )
     static let englishTurbo = RecognitionModel(
@@ -98,6 +115,8 @@ extension RecognitionModel {
         isBundled: false,
         sizeMB: 820,
         downloadURL: URL(string: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q8_0.bin"),
+        mirrorURLs: [URL(string: "https://hf-mirror.com/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q8_0.bin")].compactMap { $0 },
+        sha256: "317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1",
         inferenceType: .localWhisperCLI
     )
     static let englishMedium = RecognitionModel(
@@ -109,6 +128,8 @@ extension RecognitionModel {
         isBundled: false,
         sizeMB: 510,
         downloadURL: URL(string: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-medium-q5_0.bin"),
+        mirrorURLs: [URL(string: "https://hf-mirror.com/ggerganov/whisper.cpp/resolve/main/ggml-medium-q5_0.bin")].compactMap { $0 },
+        sha256: "19fea4b380c3a618ec4723c3eef2eb785ffba0d0538cf43f8f235e7b3b34220f",
         inferenceType: .localWhisperCLI
     )
 }
@@ -178,6 +199,9 @@ final class ModelStore: NSObject, ObservableObject {
 
     private var session: URLSession?
     private var task: URLSessionDownloadTask?
+    private var downloadCandidates: [URL] = []
+    private var downloadCandidateIndex = 0
+    private var downloadExpectedSHA256: String?
 
     override init() {
         super.init()
@@ -328,16 +352,66 @@ final class ModelStore: NSObject, ObservableObject {
     }
 
     func download(_ id: String) {
-        guard let model = model(named: id), let url = model.downloadURL, !isDownloaded(id) else { return }
+        guard let model = model(named: id), !model.downloadSources.isEmpty, !isDownloaded(id) else { return }
         if downloadingID == id { return }
         if downloadingID != nil { cancel() }
         downloadFailed = false
-        downloadStatusState = .connecting
         downloadingID = id
+        downloadCandidates = model.downloadSources
+        downloadCandidateIndex = 0
+        downloadExpectedSHA256 = model.sha256
         downloadProgress = 0
-        AppLogger.shared.info("Models", "Начало скачивания модели", details: "\(id) — \(sizeMB(for: model))")
+        AppLogger.shared.info("Models", "Начало скачивания модели",
+                              details: "\(id) — \(sizeMB(for: model)) МБ, источников: \(downloadCandidates.count)")
+        startNextDownload()
+    }
+
+    private func startNextDownload() {
+        guard let id = downloadingID, downloadCandidateIndex < downloadCandidates.count else {
+            failDownload(reason: "все источники недоступны")
+            return
+        }
+        let url = downloadCandidates[downloadCandidateIndex]
+        downloadStatusState = .connecting
+        downloadProgress = 0
+        AppLogger.shared.info("Models", "Источник модели",
+                              details: "\(id), попытка \(downloadCandidateIndex + 1)/\(downloadCandidates.count): \(url.host ?? "?")")
+        task?.cancel()
         task = session?.downloadTask(with: url)
         task?.resume()
+    }
+
+    private func advanceDownload(reason: String) {
+        guard downloadingID != nil else { return }
+        AppLogger.shared.warn("Models", "Источник модели недоступен, пробую следующий",
+                              details: "\(downloadingID ?? "?") — \(reason)")
+        downloadCandidateIndex += 1
+        task = nil
+        startNextDownload()
+    }
+
+    private func failDownload(reason: String) {
+        AppLogger.shared.error("Models", "Не удалось скачать модель", details: "\(downloadingID ?? "?") — \(reason)")
+        downloadCandidates = []
+        downloadCandidateIndex = 0
+        downloadExpectedSHA256 = nil
+        task = nil
+        downloadProgress = 0
+        downloadingID = nil
+        downloadStatusState = .failed
+        downloadFailed = true
+    }
+
+    private func finishDownload(destination: URL) {
+        downloadCandidates = []
+        downloadCandidateIndex = 0
+        downloadExpectedSHA256 = nil
+        task = nil
+        downloadingID = nil
+        downloadProgress = 0
+        downloadStatusState = .ready
+        downloadFailed = false
+        AppLogger.shared.info("Models", "Модель скачана и проверена", details: destination.lastPathComponent)
     }
 
     private func sizeMB(for model: RecognitionModel) -> Int { model.sizeMB }
@@ -345,8 +419,28 @@ final class ModelStore: NSObject, ObservableObject {
     func cancel() {
         task?.cancel()
         task = nil
+        downloadCandidates = []
+        downloadCandidateIndex = 0
+        downloadExpectedSHA256 = nil
         downloadingID = nil
+        downloadProgress = 0
         downloadStatusState = .idle
+    }
+
+    static func sha256Hex(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    static func sha256Hex(of url: URL) throws -> String {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var hasher = SHA256()
+        while true {
+            let chunk = try handle.read(upToCount: 4 << 20) ?? Data()
+            if chunk.isEmpty { break }
+            hasher.update(data: chunk)
+        }
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
     func remove(_ id: String) {
@@ -360,7 +454,7 @@ final class ModelStore: NSObject, ObservableObject {
 
 extension ModelStore: URLSessionDownloadDelegate {
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
-        guard totalBytesExpectedToWrite > 0 else { return }
+        guard downloadTask === task, totalBytesExpectedToWrite > 0 else { return }
         DispatchQueue.main.async {
             self.downloadProgress = Double(totalBytesWritten) / Double(totalBytesExpectedToWrite)
             let mbW = Double(totalBytesWritten) / (1024.0 * 1024.0)
@@ -371,39 +465,52 @@ extension ModelStore: URLSessionDownloadDelegate {
     }
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
-        let id = downloadingID
-        guard let id, let model = self.model(named: id), !model.isBundled else {
-            DispatchQueue.main.async { self.downloadingID = nil; self.downloadStatusState = .idle }
-            return
-        }
+        guard downloadTask === task,
+              let id = downloadingID,
+              let model = self.model(named: id) else { return }
         do {
             try FileManager.default.createDirectory(at: modelsDir, withIntermediateDirectories: true)
+            let staging = modelsDir.appendingPathComponent(".partial-\(model.fileName)")
+            if FileManager.default.fileExists(atPath: staging.path) { try? FileManager.default.removeItem(at: staging) }
+            try FileManager.default.moveItem(at: location, to: staging)
+            if let expected = downloadExpectedSHA256 {
+                let actual = try Self.sha256Hex(of: staging)
+                guard actual == expected else {
+                    try? FileManager.default.removeItem(at: staging)
+                    DispatchQueue.main.async {
+                        guard self.downloadingID == id else { return }
+                        self.advanceDownload(reason: "SHA-256 не совпал: \(actual.prefix(12))…")
+                    }
+                    return
+                }
+            }
             let dest = modelsDir.appendingPathComponent(model.fileName)
-            if FileManager.default.fileExists(atPath: dest.path) { try? FileManager.default.removeItem(at: dest) }
-            try FileManager.default.moveItem(at: location, to: dest)
-            AppLogger.shared.info("Models", "Модель скачана", details: id)
             DispatchQueue.main.async {
-                self.downloadingID = nil
-                self.downloadStatusState = .ready
+                guard self.downloadingID == id else {
+                    try? FileManager.default.removeItem(at: staging)
+                    return
+                }
+                do {
+                    if FileManager.default.fileExists(atPath: dest.path) {
+                        try FileManager.default.removeItem(at: dest)
+                    }
+                    try FileManager.default.moveItem(at: staging, to: dest)
+                    self.finishDownload(destination: dest)
+                } catch {
+                    self.failDownload(reason: "сохранение \(id): \(error.localizedDescription)")
+                }
             }
         } catch {
-            AppLogger.shared.error("Models", "Ошибка сохранения модели", details: "\(id): \(error.localizedDescription)")
             DispatchQueue.main.async {
-                self.downloadingID = nil
-                self.downloadStatusState = .failed
-                self.downloadFailed = true
+                self.failDownload(reason: "сохранение \(id): \(error.localizedDescription)")
             }
         }
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
-        guard error != nil else { return }
-        let id = downloadingID
-        AppLogger.shared.error("Models", "Скачивание модели прервано", details: "\(id ?? "?") — \(error?.localizedDescription ?? "ошибка")")
+        guard let error, task === self.task else { return }
         DispatchQueue.main.async {
-            self.downloadingID = nil
-            self.downloadStatusState = .failed
-            self.downloadFailed = true
+            self.advanceDownload(reason: error.localizedDescription)
         }
     }
 }
