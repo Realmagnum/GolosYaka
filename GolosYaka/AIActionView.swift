@@ -166,17 +166,18 @@ struct AIResultSheet: View {
     @State private var copied = false
     @State private var fromCache = false
     @State private var currentTask: AICancelableRequest?
+    @State private var generationID: UUID?
 
     enum Phase { case loading, streaming, done, error }
 
     private func cancelGeneration() {
+        generationID = nil
         currentTask?.cancel()
         currentTask = nil
     }
 
     private func stopStreaming() {
-        currentTask?.cancel()
-        currentTask = nil
+        cancelGeneration()
         let trimmed = resultText.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty {
             resultText = trimmed
@@ -661,6 +662,9 @@ struct AIResultSheet: View {
             return
         }
 
+        let id = UUID()
+        generationID = id
+        let cacheAllowedAtStart = canCacheResult
         let dynamicCandidates = TechTermStore.shared.findFuzzyCandidateTerms(for: request.noteText, limit: 4)
         let messages = request.template.messages(for: request.noteText, dynamicTerms: dynamicCandidates)
         currentTask = AIService.shared.chatStream(
@@ -669,6 +673,7 @@ struct AIResultSheet: View {
             promptLength: request.noteText.count,
             allowFailover: request.providerChoice == .primary,
             onChunk: { [self] contentChunk, reasoningChunk in
+                guard generationID == id else { return }
                 if let reasoningChunk, !reasoningChunk.isEmpty {
                     reasoningText.append(reasoningChunk)
                 }
@@ -681,13 +686,15 @@ struct AIResultSheet: View {
             },
             completion: { [self] result in
                 DispatchQueue.main.async {
+                    guard generationID == id else { return }
+                    generationID = nil
                     currentTask = nil
                     switch result {
                     case .success(let text):
                         let final = text.trimmingCharacters(in: .whitespacesAndNewlines)
                         resultText = final.isEmpty ? resultText.trimmingCharacters(in: .whitespacesAndNewlines) : final
                         phase = .done
-                        if canCacheResult && !resultText.isEmpty {
+                        if cacheAllowedAtStart && canCacheResult && !resultText.isEmpty {
                             AICache.shared.store(noteID: request.noteID, templateID: request.template.id, scopeID: request.scope.cacheKey, providerID: AICache.providerID(for: config, choice: request.providerChoice), text: request.noteText, result: resultText)
                         }
                     case .failure(let error):

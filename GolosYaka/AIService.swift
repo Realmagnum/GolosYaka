@@ -989,6 +989,7 @@ final class AIService {
     ) -> AICancelableRequest? {
         let requestHandle = handle ?? AICancelableRequest()
         if requestHandle.isCancelled { return requestHandle }
+        if handle == nil { setFailoverInUse(false) }
 
         guard let url = url(config.baseURL, path: "chat/completions") else {
             completion(.failure(.invalidURL))
@@ -1023,10 +1024,17 @@ final class AIService {
 
         let allowReasoning = (config.reasoningEffort != .off || config.thinkingBudgetMode != .off)
 
+        // Once output is visible, switching providers would concatenate two unrelated answers.
+        // SSE delivers chunks and completion serially on the main queue.
+        var hasStreamedOutput = false
         let task = SSEStreamManager.shared.startStream(
             with: request,
             allowReasoning: allowReasoning,
-            onChunk: onChunk
+            onChunk: { content, reasoning in
+                guard !requestHandle.isCancelled else { return }
+                hasStreamedOutput = true
+                onChunk(content, reasoning)
+            }
         ) { [weak self] result in
             if requestHandle.isCancelled { return }
             switch result {
@@ -1047,7 +1055,7 @@ final class AIService {
                 }
 
                 // Проверяем автоматический Failover на резервного провайдера
-                if allowFailover, let backup = AIProviderStore.shared.failoverConfig, backup.baseURL != config.baseURL || backup.model != config.model {
+                if allowFailover, !hasStreamedOutput, let backup = AIProviderStore.shared.failoverConfig, backup.baseURL != config.baseURL || backup.model != config.model {
                     if self?.shouldTriggerFailover(for: error) == true {
                         self?.setFailoverInUse(true, reason: error.localizedDescription)
                         AppLogger.shared.warn("AI", "Основной провайдер недоступен, автоматическое переключение на резервный (Failover)", details: "\(backup.baseURL) / \(backup.model)")
@@ -1088,8 +1096,8 @@ final class AIService {
         let requestHandle = handle ?? AICancelableRequest()
         if requestHandle.isCancelled { return requestHandle }
         let startedAt = Date()
-        // Каждый новый запрос начинается с основного — сбрасываем индикатор резерва.
-        if !isFallback { setFailoverInUse(false) }
+        // Only a new logical request resets the indicator, not a failover/retry hop.
+        if handle == nil { setFailoverInUse(false) }
 
         // Если основной недавно упал, не ждём ещё один полный тайм-аут — сразу резерв.
         if allowFailover, !isFallback,

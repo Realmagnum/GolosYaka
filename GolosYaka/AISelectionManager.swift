@@ -17,6 +17,7 @@ final class AISelectionManager {
 
     private var isBusy = false
     private var currentTask: AICancelableRequest?
+    private var operationID: UUID?
     private var escMonitor: Any?
 
     private init() {}
@@ -178,6 +179,9 @@ final class AISelectionManager {
             AudioCapture.shared.cancelAIProcessing(warning: .key("Провайдер не настроен"))
             return
         }
+        guard !isBusy else { return }
+        let id = UUID()
+        operationID = id
         isBusy = true
         AppLogger.shared.info("AISelection", "Применение шаблона", details: "\(template.title) для \(text.count) символов")
 
@@ -193,6 +197,8 @@ final class AISelectionManager {
             guard let self else { return }
 
             DispatchQueue.main.async {
+                guard self.operationID == id else { return }
+                self.operationID = nil
                 self.removeEscMonitor()
                 self.currentTask = nil
                 self.isBusy = false
@@ -238,6 +244,7 @@ final class AISelectionManager {
 
     func cancelCurrentOperation() {
         AppLogger.shared.info("AISelection", "Отмена операции пользователем")
+        operationID = nil
         currentTask?.cancel()
         currentTask = nil
         removeEscMonitor()

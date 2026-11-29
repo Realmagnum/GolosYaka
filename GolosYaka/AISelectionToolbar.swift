@@ -213,9 +213,8 @@ final class AISelectionToolbarPresenter {
         let toolbarState = AISelectionToolbarState()
         self.state = toolbarState
 
-        let content = AISelectionToolbarContent(templates: templates, state: toolbarState) { tpl, choice in
-            onPick(tpl, choice)
-            AISelectionToolbarPresenter.shared.close()
+        let content = AISelectionToolbarContent(templates: templates, state: toolbarState) { [weak self] tpl, _ in
+            self?.pick(tpl, state: toolbarState, onPick: onPick)
         }
 
         let controller = NSHostingController(rootView: content)
@@ -346,6 +345,17 @@ final class AISelectionToolbarPresenter {
         return NSScreen.main
     }
 
+    /// Claim this presentation before invoking callbacks; queued keys from an old menu are ignored.
+    private func pick(_ template: AIPromptTemplate, state: AISelectionToolbarState,
+                      onPick: (AIPromptTemplate, AIProviderChoice) -> Void) {
+        guard self.state === state, let pickedPanel = panel else { return }
+        let choice = state.providerChoice
+        self.state = nil
+        removeMonitors()
+        onPick(template, choice)
+        if panel === pickedPanel { close() }
+    }
+
     private func installMonitors(templates: [AIPromptTemplate], onPick: @escaping (AIPromptTemplate, AIProviderChoice) -> Void) {
         localClick = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] event in
             guard let self, let panel = self.panel else { return event }
@@ -378,8 +388,7 @@ final class AISelectionToolbarPresenter {
                 if state.selectedIndex >= 0 && state.selectedIndex < templates.count {
                     let selected = templates[state.selectedIndex]
                     DispatchQueue.main.async {
-                        onPick(selected, state.providerChoice)
-                        self.close()
+                        self.pick(selected, state: state, onPick: onPick)
                     }
                 }
                 return nil
@@ -390,8 +399,7 @@ final class AISelectionToolbarPresenter {
                     if let idx = targetIndex, idx < templates.count {
                         let t = templates[idx]
                         DispatchQueue.main.async {
-                            onPick(t, state.providerChoice)
-                            self.close()
+                            self.pick(t, state: state, onPick: onPick)
                         }
                         return nil
                     }
@@ -420,8 +428,7 @@ final class AISelectionToolbarPresenter {
                 if state.selectedIndex >= 0 && state.selectedIndex < templates.count {
                     let selected = templates[state.selectedIndex]
                     DispatchQueue.main.async {
-                        onPick(selected, state.providerChoice)
-                        self.close()
+                        self.pick(selected, state: state, onPick: onPick)
                     }
                 }
 
@@ -431,8 +438,7 @@ final class AISelectionToolbarPresenter {
                     if let idx = targetIndex, idx < templates.count {
                         let t = templates[idx]
                         DispatchQueue.main.async {
-                            onPick(t, state.providerChoice)
-                            self.close()
+                            self.pick(t, state: state, onPick: onPick)
                         }
                     }
                 }
