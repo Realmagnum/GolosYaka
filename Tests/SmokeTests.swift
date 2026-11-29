@@ -409,12 +409,49 @@ do {
     r.expect(abs(windows[1].start - 39.25) < 0.001, "Второе окно начинается с overlap")
     r.expect(abs(windows[1].end - 60.2) < 0.001, "Второе окно заканчивается на границе речи + pad")
 
+    // Раньше длинная непрерывная речь обрезалась по maxWindow и теряла хвост.
     let capped = AudioCapture.hybridWindows(boundaries: [(0, 30)], totalDuration: 30)
-    r.expectEqual(capped.count, 1, "Одна длинная граница -> одно окно")
+    r.expectEqual(capped.count, 2, "Длинная граница делится на окна, а не обрезается")
     r.expect(abs(capped[0].end - 24.25) < 0.001, "Окно не длиннее 24.25 с")
+    r.expect(abs(capped[1].end - 30) < 0.001, "Хвост речи сохраняется до конца записи")
+    r.expect(abs(capped[0].end - capped[1].start - 0.75) < 0.001, "Окна перекрываются")
 
     let empty = AudioCapture.hybridWindows(boundaries: [], totalDuration: 10)
     r.expect(empty.isEmpty, "Без VAD-границ гибрид не применяется")
+}
+
+// ASR safety: malformed VAD, failed helpers, pipe draining, model fallback.
+do {
+    let long = AudioCapture.hybridWindows(boundaries: [(0, 75)], totalDuration: 75)
+    r.expectEqual(long.count, 4, "Длинная речь покрывается несколькими окнами")
+    r.expectEqual(long.last?.end, 75, "Речь до конца записи не теряется")
+    for (index, window) in long.enumerated() {
+        r.expect(window.end - window.start <= 24.25, "Окно не превышает лимит инференса")
+        if index > 0 {
+            r.expect(abs(long[index - 1].end - window.start - 0.75) < 0.00001, "Разбиение сохраняет перекрытие")
+        }
+    }
+    r.expect(AudioCapture.hybridWindows(boundaries: [(0, 1)], totalDuration: 2, maxWindow: 0.75).isEmpty,
+             "Некорректный лимит не зацикливает нарезку")
+    for json in [#"{"boundaries":[[-1,2]]}"#,
+                 #"{"boundaries":[[4,5],[1,2]]}"#,
+                 #"{"boundaries":[[0,1],[2]]}"#] {
+        r.expect(AudioCapture.parseVADBoundaries(json) == nil, "Повреждённый VAD -> старый чанкер")
+    }
+    r.expectEqual(AudioCapture.parseVADBoundaries(#"{"boundaries":[[0,1],[2,3]]}"#)?.count, 2,
+                  "Корректный VAD сохраняется")
+    r.expect(AudioCapture.runCLIProcess("/bin/sh", arguments: ["-c", "printf 'text: partial'; exit 1"]).isEmpty,
+             "Сбой helper не возвращает частичный успех")
+    r.expect(AudioCapture.runCLIProcess("/does/not/exist", arguments: []).isEmpty,
+             "Ошибка запуска helper triggers fallback")
+    let large = AudioCapture.runCLIProcess("/bin/sh", arguments: ["-c", "head -c 262144 /dev/zero | tr '\\0' x"])
+    r.expectEqual(large.count, 262144, "Канал вычитывается до waitUntilExit")
+    r.expectEqual(AudioCapture.runCLIProcess("/bin/sh", arguments: ["-c", "printf 'text: \\n'"]), "text: \n",
+                  "Успешная тишина не считается сбоем helper")
+    let expectedDefault = ModelStore.supportsGigaAM4 ? RecognitionModel.russianGigaAM4.id : RecognitionModel.russianGigaAM.id
+    r.expectEqual(ModelStore.defaultModelID, expectedDefault, "Модель по умолчанию соответствует поддержке v4")
+    r.expectEqual(ModelStore.shared.selectableModels.contains { $0.id == RecognitionModel.russianGigaAM4.id },
+                  ModelStore.supportsGigaAM4, "Выбор v4 показывается только там, где helper запустится")
 }
 
 // Паузы: длинные режут окно, короткие остаются внутри — между ними RNN-T не теряет слова

@@ -141,10 +141,29 @@ final class ModelStore: NSObject, ObservableObject {
 
     static let builtinCatalog: [RecognitionModel] = [.russianGigaAM4, .russianGigaAM, .englishTurbo, .englishMedium]
 
+    /// The optional helper is arm64-only and linked with a macOS 14 minimum.
+    /// Keep the universal macOS 13 application usable without launching it.
+    static var supportsGigaAM4: Bool {
+        #if arch(arm64)
+        if #available(macOS 14.0, *) { return true }
+        #endif
+        return false
+    }
+
+    static var defaultModelID: String {
+        supportsGigaAM4 ? RecognitionModel.russianGigaAM4.id : RecognitionModel.russianGigaAM.id
+    }
+
     @Published private(set) var customModels: [RecognitionModel] = []
     
     var allModels: [RecognitionModel] {
         Self.builtinCatalog + customModels
+    }
+
+    /// Скрываем v4 там, где helper не запустится: иначе выбор модели обещает
+    /// качество, а распознавание молча уйдёт на v3.
+    var selectableModels: [RecognitionModel] {
+        allModels.filter { $0.id != RecognitionModel.russianGigaAM4.id || Self.supportsGigaAM4 }
     }
     
     // Сохраняем обратную совместимость с catalog
@@ -172,7 +191,7 @@ final class ModelStore: NSObject, ObservableObject {
     /// explicitly; v3 stays in the catalogue for comparison.
     private func migrateToGigaAM4IfNeeded() {
         let key = "recognized.migratedToGiga4"
-        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        guard Self.supportsGigaAM4, !UserDefaults.standard.bool(forKey: key) else { return }
         UserDefaults.standard.set(true, forKey: key)
         if UserDefaults.standard.string(forKey: "recognized.activeModel") == RecognitionModel.russianGigaAM.id {
             activeModelID = RecognitionModel.russianGigaAM4.id
@@ -180,7 +199,14 @@ final class ModelStore: NSObject, ObservableObject {
     }
 
     var activeModelID: String {
-        get { UserDefaults.standard.string(forKey: "recognized.activeModel") ?? RecognitionModel.russianGigaAM4.id }
+        get {
+            let stored = UserDefaults.standard.string(forKey: "recognized.activeModel") ?? Self.defaultModelID
+            // Не переписываем выбор пользователя: на macOS 14+ он снова станет v4.
+            if stored == RecognitionModel.russianGigaAM4.id, !Self.supportsGigaAM4 {
+                return RecognitionModel.russianGigaAM.id
+            }
+            return stored
+        }
         set {
             UserDefaults.standard.set(newValue, forKey: "recognized.activeModel")
             objectWillChange.send()
@@ -234,7 +260,7 @@ final class ModelStore: NSObject, ObservableObject {
         customModels.removeAll { $0.id == id }
         KeyStore.delete("asr.custom.\(id).apiKey")
         if activeModelID == id {
-            activeModelID = RecognitionModel.russianGigaAM4.id
+            activeModelID = Self.defaultModelID
         }
         persistCustomModels()
         objectWillChange.send()
@@ -312,7 +338,7 @@ final class ModelStore: NSObject, ObservableObject {
         guard let model = model(named: id), !model.isBundled else { return }
         let path = modelsDir.appendingPathComponent(model.fileName).path
         if FileManager.default.fileExists(atPath: path) { try? FileManager.default.removeItem(atPath: path) }
-        if activeModelID == id { activeModelID = RecognitionModel.russianGigaAM4.id }
+        if activeModelID == id { activeModelID = Self.defaultModelID }
         objectWillChange.send()
     }
 }

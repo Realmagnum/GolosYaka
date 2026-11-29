@@ -130,7 +130,12 @@ void loadHead(HeadWeights& w, const std::string& dir, const std::string& name) {
     w.hidden = static_cast<int>(w.predB.size());
     if (w.vocab <= 0 || w.hidden <= 0 || w.blank != w.vocab ||
         w.jointW.size() != size_t(w.blank + 1) * w.hidden ||
-        w.embed.size() != size_t(w.blank + 1) * w.hidden)
+        w.embed.size() != size_t(w.blank + 1) * w.hidden ||
+        w.lstmWih.size() != size_t(4) * w.hidden * w.hidden ||
+        w.lstmWhh.size() != size_t(4) * w.hidden * w.hidden ||
+        w.lstmBih.size() != size_t(4) * w.hidden ||
+        w.lstmBhh.size() != size_t(4) * w.hidden ||
+        w.predW.size() != size_t(w.hidden) * w.hidden)
         throw std::runtime_error("incomplete weights for head " + name);
 }
 
@@ -413,6 +418,8 @@ std::string vadBoundariesJson(const std::string& dir, const std::string& wavPath
     MelAssets mel;
     mel.fb = readFloats(dir + "/mel_fb.bin");
     mel.hann = readFloats(dir + "/hann.bin");
+    if (mel.fb.size() != size_t(kNBins) * kNMels || mel.hann.size() != size_t(kNFft))
+        throw std::runtime_error("invalid VAD mel assets");
     Audio audio = readWav(wavPath);
     int frames = 0;
     std::vector<float> features = logMel(mel, audio.samples, frames);

@@ -465,13 +465,14 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
     
     /// Границы речи из нативного GigaAM VAD (только для v4).
     private func vadBoundaries(for wavURL: URL) -> [(start: Double, end: Double)]? {
-        guard let model = ModelStore.shared.model(named: ModelStore.shared.activeModelID),
+        guard ModelStore.supportsGigaAM4,
+              let model = ModelStore.shared.model(named: ModelStore.shared.activeModelID),
               model.inferenceType == .bundledGiga4,
               let cli = Bundle.main.path(forResource: "gigaam4-cli", ofType: nil),
               let resources = Bundle.main.resourceURL else { return nil }
         let dir = resources.appendingPathComponent(model.fileName).path
         guard FileManager.default.fileExists(atPath: dir + "/vad.onnx") else { return nil }
-        let output = runCLIProcess(cli, arguments: ["-m", dir, "--vad-boundaries", wavURL.path])
+        let output = Self.runCLIProcess(cli, arguments: ["-m", dir, "--vad-boundaries", wavURL.path])
         return Self.parseVADBoundaries(output)
     }
 
@@ -481,9 +482,12 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
               let json = try? JSONSerialization.jsonObject(with: data),
               let object = json as? [String: Any],
               let raw = object["boundaries"] as? [[Double]] else { return nil }
-        let boundaries = raw.compactMap { pair -> (Double, Double)? in
-            guard pair.count == 2, pair[1] > pair[0] else { return nil }
-            return (pair[0], pair[1])
+        var boundaries: [(start: Double, end: Double)] = []
+        for pair in raw {
+            guard pair.count == 2, pair[0].isFinite, pair[1].isFinite,
+                  pair[0] >= 0, pair[1] > pair[0],
+                  pair[0] >= (boundaries.last?.end ?? 0) else { return nil }
+            boundaries.append((pair[0], pair[1]))
         }
         return boundaries.isEmpty ? nil : boundaries
     }
@@ -500,7 +504,17 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
         trailingPad: Double = 0.2,
         maxInternalPause: Double = AudioCapture.maxInternalPauseSeconds
     ) -> [(start: Double, end: Double)] {
-        guard !boundaries.isEmpty, totalDuration > 0 else { return [] }
+        guard !boundaries.isEmpty, totalDuration.isFinite, totalDuration > 0,
+              maxWindow.isFinite, overlap.isFinite, trailingPad.isFinite,
+              maxInternalPause.isFinite, overlap >= 0, maxWindow > overlap,
+              trailingPad >= 0, maxInternalPause >= 0 else { return [] }
+        var previousEnd = 0.0
+        for boundary in boundaries {
+            guard boundary.start.isFinite, boundary.end.isFinite,
+                  boundary.start >= previousEnd, boundary.end > boundary.start,
+                  boundary.start < totalDuration else { return [] }
+            previousEnd = boundary.end
+        }
         var windows: [(start: Double, end: Double)] = []
         var index = 0
         while index < boundaries.count {
@@ -514,8 +528,15 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
                 last += 1
                 end = min(totalDuration, next.end + trailingPad)
             }
-            if end - start > maxWindow { end = start + maxWindow }
-            windows.append((start, min(end, totalDuration)))
+            // A single uninterrupted speech region may exceed the limit. Split
+            // it with overlap instead of discarding its entire tail.
+            var windowStart = start
+            while end - windowStart > maxWindow {
+                let windowEnd = windowStart + maxWindow
+                windows.append((windowStart, windowEnd))
+                windowStart = windowEnd - overlap
+            }
+            windows.append((windowStart, end))
             index = last + 1
         }
         return windows
@@ -1557,6 +1578,9 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
         if model.isBundled {
             let clamped = skipSilenceClamping ? nil : Self.clampSilences(wavURL: wavURL)
             let effectiveWavURL = clamped?.url ?? wavURL
+            defer {
+                if let clamped { try? FileManager.default.removeItem(at: clamped.url) }
+            }
             let v3Command: (String, [String])? = {
                 guard let cli = Bundle.main.path(forResource: "transcribe-cli", ofType: nil),
                       let gguf = Bundle.main.path(forResource: RecognitionModel.russianGigaAM.fileName, ofType: "gguf") else {
@@ -1566,7 +1590,8 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
             }()
             let command: (String, [String])?
             if model.inferenceType == .bundledGiga4 {
-                if let cli = Bundle.main.path(forResource: "gigaam4-cli", ofType: nil),
+                if ModelStore.supportsGigaAM4,
+                   let cli = Bundle.main.path(forResource: "gigaam4-cli", ofType: nil),
                    let resources = Bundle.main.resourceURL {
                     let modelDir = resources.appendingPathComponent(model.fileName).path
                     if FileManager.default.fileExists(atPath: modelDir) {
@@ -1576,7 +1601,7 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
                         command = v3Command
                     }
                 } else {
-                    AppLogger.shared.error("Recognition", "gigaam4-cli не найден в бандле")
+                    AppLogger.shared.warn("Recognition", "GigaAM v4 helper unavailable or unsupported; using v3")
                     command = v3Command
                 }
             } else if let cli = Bundle.main.path(forResource: "transcribe-cli", ofType: nil),
@@ -1587,7 +1612,18 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
                 command = nil
             }
             guard let (cliPath, arguments) = command else { return ("", []) }
-            let output = runCLIProcess(cliPath, arguments: arguments)
+            var output = Self.runCLIProcess(cliPath, arguments: arguments)
+            // Missing files are not the only failure mode: dyld, incompatible
+            // architecture/OS, corrupt assets or an inference error also fail.
+            // A successful empty transcript still contains a text: record.
+            if model.inferenceType == .bundledGiga4,
+               cliPath != v3Command?.0,
+               !output.components(separatedBy: .newlines).contains(where: {
+                   $0.trimmingCharacters(in: .whitespaces).hasPrefix("text:")
+               }), let (fallbackCLI, fallbackArguments) = v3Command {
+                AppLogger.shared.warn("Recognition", "GigaAM v4 helper failed; falling back to v3")
+                output = Self.runCLIProcess(fallbackCLI, arguments: fallbackArguments)
+            }
             var rawWords = Self.parseGigaAMTokens(output)
             if let clamped {
                 rawWords = rawWords.map { w in
@@ -1597,7 +1633,6 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
                         end: clamped.mapCompressedToOriginal(w.end)
                     )
                 }
-                try? FileManager.default.removeItem(at: clamped.url)
             }
             let words = Self.finalizeWords(rawWords)
             let lines = output.components(separatedBy: .newlines)
@@ -1618,7 +1653,7 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
                 let prompt = String(initialPrompt.suffix(160))
                 arguments += ["--prompt", prompt]
             }
-            let output = runCLIProcess(cliPath, arguments: arguments)
+            let output = Self.runCLIProcess(cliPath, arguments: arguments)
             let parts = output.components(separatedBy: .newlines)
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .filter { !$0.isEmpty && !$0.hasPrefix("[") && !$0.lowercased().hasPrefix("whisper") }
@@ -1918,7 +1953,7 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
         return result
     }
 
-    private func runCLIProcess(_ executable: String, arguments: [String]) -> String {
+    static func runCLIProcess(_ executable: String, arguments: [String]) -> String {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: executable)
         process.arguments = arguments
@@ -1927,8 +1962,11 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
         process.standardError = FileHandle.nullDevice
         do {
             try process.run()
-            process.waitUntilExit()
+            // Drain while the helper runs: timestamp output for dense speech
+            // can exceed the pipe capacity and otherwise deadlock waitUntilExit.
             let data = outputPipe.fileHandleForReading.readDataToEndOfFile()
+            process.waitUntilExit()
+            guard process.terminationReason == .exit, process.terminationStatus == 0 else { return "" }
             return String(data: data, encoding: .utf8) ?? ""
         } catch { return "" }
     }

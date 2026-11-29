@@ -284,7 +284,7 @@ struct SettingsView: View {
                             UIDropdownPicker(selection: Binding(
                                 get: { models.activeModelID },
                                 set: { models.activeModelID = $0 }
-                            ), options: models.allModels.map { m in
+                            ), options: models.selectableModels.map { m in
                                 if m.isCustom {
                                     return UIDropdownOption(m.name, value: m.id)
                                 } else {
