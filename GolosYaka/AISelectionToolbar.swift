@@ -5,6 +5,58 @@ import AppKit
 
 final class AISelectionToolbarState: ObservableObject {
     @Published var selectedIndex: Int = 0
+    @Published var providerChoice: AIProviderChoice = .primary
+}
+
+struct AIProviderChoiceHeader: View {
+    @ObservedObject var state: AISelectionToolbarState
+
+    var body: some View {
+        AIProviderChoicePicker(selection: $state.providerChoice)
+            .padding(10)
+    }
+}
+
+struct AIProviderChoicePicker: View {
+    @Binding var selection: AIProviderChoice
+    @ObservedObject private var providers = AIProviderStore.shared
+    @ObservedObject private var language = LanguageSettings.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 4) {
+                choiceButton(.primary, title: "Основной")
+                choiceButton(.backup, title: "Резервный")
+            }
+            if let config = selection.config {
+                Text(verbatim: config.model)
+                    .font(UIStyleFont.body(size: 10, weight: .medium))
+                    .foregroundColor(.uiMidGray)
+                    .lineLimit(1)
+                    .help(config.baseURL)
+            } else {
+                Text(LocalizedStringKey("Провайдер не настроен"))
+                    .font(UIStyleFont.body(size: 10, weight: .medium))
+                    .foregroundColor(.uiMidGray)
+            }
+        }
+        .environment(\.locale, language.locale)
+    }
+
+    private func choiceButton(_ choice: AIProviderChoice, title: String) -> some View {
+        Button { selection = choice } label: {
+            Text(LocalizedStringKey(title))
+                .font(UIStyleFont.body(size: 11, weight: .semibold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 5)
+                .background(selection == choice ? Color.uiCanvas : Color.clear)
+                .cornerRadius(6)
+                .overlay(RoundedRectangle(cornerRadius: 6).stroke(selection == choice ? Color.uiAccent : Color.uiHairline, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .disabled(choice == .backup && !choice.isConfigured)
+        .help(LocalizedStringKey(choice == .backup && !choice.isConfigured ? "Настройте резервный AI-провайдер в Настройках" : title))
+    }
 }
 
 // MARK: - Контент мини-тулбара
@@ -13,7 +65,7 @@ struct AISelectionToolbarContent: View {
     let templates: [AIPromptTemplate]
     @ObservedObject var state: AISelectionToolbarState
     @ObservedObject private var language = LanguageSettings.shared
-    let onPick: (AIPromptTemplate) -> Void
+    let onPick: (AIPromptTemplate, AIProviderChoice) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -40,6 +92,7 @@ struct AISelectionToolbarContent: View {
             .padding(.top, 9)
             .padding(.bottom, 7)
 
+            AIProviderChoiceHeader(state: state)
             Divider().background(Color.uiHairline)
 
             ScrollViewReader { proxy in
@@ -52,7 +105,7 @@ struct AISelectionToolbarContent: View {
                                 template: t
                             ) {
                                 state.selectedIndex = idx
-                                onPick(t)
+                                onPick(t, state.providerChoice)
                             }
                             .id(idx)
                             if idx < templates.count - 1 {
@@ -152,7 +205,7 @@ final class AISelectionToolbarPresenter {
 
     func present(anchorScreenRect: CGRect,
                  templates: [AIPromptTemplate],
-                 onPick: @escaping (AIPromptTemplate) -> Void,
+                 onPick: @escaping (AIPromptTemplate, AIProviderChoice) -> Void,
                  onClose: @escaping () -> Void) {
         close()
         self.onClose = onClose
@@ -160,8 +213,8 @@ final class AISelectionToolbarPresenter {
         let toolbarState = AISelectionToolbarState()
         self.state = toolbarState
 
-        let content = AISelectionToolbarContent(templates: templates, state: toolbarState) { tpl in
-            onPick(tpl)
+        let content = AISelectionToolbarContent(templates: templates, state: toolbarState) { tpl, choice in
+            onPick(tpl, choice)
             AISelectionToolbarPresenter.shared.close()
         }
 
@@ -170,7 +223,7 @@ final class AISelectionToolbarPresenter {
         let targetScreen = Self.screenContaining(anchorScreenRect)
         let screenHeight = targetScreen?.visibleFrame.height ?? 800
         let maxAllowedHeight = min(620, screenHeight * 0.75)
-        let naturalHeight = CGFloat(46 + templates.count * 31)
+        let naturalHeight = CGFloat(110 + templates.count * 31)
         let height = min(maxAllowedHeight, max(140, naturalHeight))
 
         controller.view.frame = NSRect(x: 0, y: 0, width: width, height: height)
@@ -212,7 +265,7 @@ final class AISelectionToolbarPresenter {
     /// либо закрывает, если `anchorScreenRect == nil`.
     func update(anchorScreenRect: CGRect?,
                 templates: [AIPromptTemplate],
-                onPick: @escaping (AIPromptTemplate) -> Void,
+                onPick: @escaping (AIPromptTemplate, AIProviderChoice) -> Void,
                 onClose: @escaping () -> Void) {
         guard let rect = anchorScreenRect else {
             close()
@@ -293,7 +346,7 @@ final class AISelectionToolbarPresenter {
         return NSScreen.main
     }
 
-    private func installMonitors(templates: [AIPromptTemplate], onPick: @escaping (AIPromptTemplate) -> Void) {
+    private func installMonitors(templates: [AIPromptTemplate], onPick: @escaping (AIPromptTemplate, AIProviderChoice) -> Void) {
         localClick = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] event in
             guard let self, let panel = self.panel else { return event }
             if event.window === panel { return event }
@@ -325,8 +378,8 @@ final class AISelectionToolbarPresenter {
                 if state.selectedIndex >= 0 && state.selectedIndex < templates.count {
                     let selected = templates[state.selectedIndex]
                     DispatchQueue.main.async {
+                        onPick(selected, state.providerChoice)
                         self.close()
-                        onPick(selected)
                     }
                 }
                 return nil
@@ -337,8 +390,8 @@ final class AISelectionToolbarPresenter {
                     if let idx = targetIndex, idx < templates.count {
                         let t = templates[idx]
                         DispatchQueue.main.async {
+                            onPick(t, state.providerChoice)
                             self.close()
-                            onPick(t)
                         }
                         return nil
                     }
@@ -367,8 +420,8 @@ final class AISelectionToolbarPresenter {
                 if state.selectedIndex >= 0 && state.selectedIndex < templates.count {
                     let selected = templates[state.selectedIndex]
                     DispatchQueue.main.async {
+                        onPick(selected, state.providerChoice)
                         self.close()
-                        onPick(selected)
                     }
                 }
 
@@ -378,8 +431,8 @@ final class AISelectionToolbarPresenter {
                     if let idx = targetIndex, idx < templates.count {
                         let t = templates[idx]
                         DispatchQueue.main.async {
+                            onPick(t, state.providerChoice)
                             self.close()
-                            onPick(t)
                         }
                     }
                 }

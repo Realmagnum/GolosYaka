@@ -650,14 +650,19 @@ struct UIDropdownMenu<Trigger: View>: View {
     let trigger: Trigger
     let items: [UIDropdownItem]
     var minWidth: CGFloat = 220
+    var onOpen: (() -> Void)?
+    var header: AnyView?
 
     @State private var anchorView: NSView?
     @State private var isOpen = false
     @State private var suppressOpen = false
 
-    init(items: [UIDropdownItem], minWidth: CGFloat = 220, @ViewBuilder trigger: () -> Trigger) {
+    init(items: [UIDropdownItem], minWidth: CGFloat = 220, onOpen: (() -> Void)? = nil,
+         header: AnyView? = nil, @ViewBuilder trigger: () -> Trigger) {
         self.items = items
         self.minWidth = minWidth
+        self.onOpen = onOpen
+        self.header = header
         self.trigger = trigger()
     }
 
@@ -684,7 +689,11 @@ struct UIDropdownMenu<Trigger: View>: View {
                                         onTap: { handler(); closeAction() }, isDivider: false))
             }
         }
-        let content = AnyView(DropdownList(width: pw, rows: rows))
+        onOpen?()
+        let content = AnyView(VStack(spacing: 0) {
+            if let header { header.frame(width: pw) }
+            DropdownList(width: pw, rows: rows)
+        })
         DropdownPresenter.shared.present(anchorView: anchorView, content: content, contentWidth: pw) { [self] in
             isOpen = false
             suppressOpen = true

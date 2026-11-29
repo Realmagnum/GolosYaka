@@ -7384,6 +7384,54 @@
           }
         }
       }
+    },
+    "Резервный": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резервный"
+          }
+        }
+      }
+    },
+    "Провайдер не настроен": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provider is not configured"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Провайдер не настроен"
+          }
+        }
+      }
+    },
+    "Настройте резервный AI-провайдер в Настройках": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configure a backup AI provider in Settings"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройте резервный AI-провайдер в Настройках"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

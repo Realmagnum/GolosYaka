@@ -36,7 +36,7 @@ final class AISelectionManager {
         }
 
         // Проверка настройки ИИ-провайдера (Ollama, llama-server или облачные API)
-        guard AIProviderStore.shared.isConfigured else {
+        guard AIProviderChoice.primary.isConfigured || AIProviderChoice.backup.isConfigured else {
             AppLogger.shared.warn("AISelection", "ИИ-провайдер не настроен")
             AudioCapture.shared.cancelAIProcessing(warning: .key("Настройте ИИ-провайдер в ГолосЯке"))
             return
@@ -162,8 +162,8 @@ final class AISelectionManager {
         AISelectionToolbarPresenter.shared.present(
             anchorScreenRect: anchorRect,
             templates: templates,
-            onPick: { [weak self] selectedTemplate in
-                self?.processText(text, with: selectedTemplate, targetApp: targetApp)
+            onPick: { [weak self] selectedTemplate, choice in
+                self?.processText(text, with: selectedTemplate, providerChoice: choice, targetApp: targetApp)
             },
             onClose: {
                 AppLogger.shared.info("AISelection", "Палитра промптов закрыта пользователем")
@@ -173,7 +173,11 @@ final class AISelectionManager {
 
     // MARK: - Выполнение запроса в LLM и вставка результата
 
-    private func processText(_ text: String, with template: AIPromptTemplate, targetApp: NSRunningApplication) {
+    private func processText(_ text: String, with template: AIPromptTemplate, providerChoice: AIProviderChoice, targetApp: NSRunningApplication) {
+        guard let config = providerChoice.config else {
+            AudioCapture.shared.cancelAIProcessing(warning: .key("Провайдер не настроен"))
+            return
+        }
         isBusy = true
         AppLogger.shared.info("AISelection", "Применение шаблона", details: "\(template.title) для \(text.count) символов")
 
@@ -185,9 +189,7 @@ final class AISelectionManager {
 
         let dynamicCandidates = TechTermStore.shared.findFuzzyCandidateTerms(for: text, limit: 4)
         let messages = template.messages(for: text, dynamicTerms: dynamicCandidates)
-        let config = AIProviderStore.shared.config
-
-        currentTask = AIService.shared.chat(messages: messages, using: config, promptLength: text.count) { [weak self] result in
+        currentTask = AIService.shared.chat(messages: messages, using: config, promptLength: text.count, allowFailover: providerChoice == .primary) { [weak self] result in
             guard let self else { return }
 
             DispatchQueue.main.async {

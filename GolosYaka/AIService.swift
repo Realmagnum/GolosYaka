@@ -1,6 +1,20 @@
 import Foundation
 import SwiftUI
 
+/// Разовый маршрут запроса; никогда не меняет сохранённые роли провайдеров.
+enum AIProviderChoice: String, CaseIterable {
+    case primary, backup
+
+    var config: AIProviderConfig? {
+        switch self {
+        case .primary: return AIProviderStore.shared.isConfigured ? AIProviderStore.shared.config : nil
+        case .backup: return AIProviderStore.shared.manualBackupConfig
+        }
+    }
+
+    var isConfigured: Bool { config != nil }
+}
+
 struct AIChatMessage: Codable {
     let role: String
     let content: String
@@ -482,6 +496,16 @@ final class AIProviderStore: ObservableObject {
         return cfg
     }
 
+    /// Ручной выбор резерва не зависит от включения автоматического failover.
+    var manualBackupConfig: AIProviderConfig? {
+        guard !failoverProviderID.isEmpty, failoverProviderID != providerID,
+              let preset = failoverPreset else { return nil }
+        let cfg = providerConfig(for: preset.id)
+        guard !cfg.baseURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              !cfg.model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return cfg
+    }
+
     var isConfigured: Bool {
         let cfg = config
         return !cfg.baseURL.trimmingCharacters(in: .whitespaces).isEmpty
@@ -958,6 +982,7 @@ final class AIService {
         using config: AIProviderConfig,
         promptLength: Int? = nil,
         isFallback: Bool = false,
+        allowFailover: Bool = true,
         handle: AICancelableRequest? = nil,
         onChunk: @escaping (String, String?) -> Void,
         completion: @escaping (Result<String, AIError>) -> Void
@@ -1013,6 +1038,7 @@ final class AIService {
                         using: config,
                         promptLength: promptLength,
                         isFallback: true,
+                        allowFailover: allowFailover,
                         handle: requestHandle,
                         onChunk: onChunk,
                         completion: completion
@@ -1021,7 +1047,7 @@ final class AIService {
                 }
 
                 // Проверяем автоматический Failover на резервного провайдера
-                if let backup = AIProviderStore.shared.failoverConfig, backup.baseURL != config.baseURL || backup.model != config.model {
+                if allowFailover, let backup = AIProviderStore.shared.failoverConfig, backup.baseURL != config.baseURL || backup.model != config.model {
                     if self?.shouldTriggerFailover(for: error) == true {
                         self?.setFailoverInUse(true, reason: error.localizedDescription)
                         AppLogger.shared.warn("AI", "Основной провайдер недоступен, автоматическое переключение на резервный (Failover)", details: "\(backup.baseURL) / \(backup.model)")
@@ -1030,6 +1056,7 @@ final class AIService {
                             using: backup,
                             promptLength: promptLength,
                             isFallback: false,
+                            allowFailover: false,
                             handle: requestHandle,
                             onChunk: onChunk,
                             completion: completion
@@ -1054,6 +1081,7 @@ final class AIService {
         promptLength: Int? = nil,
         timeout: TimeInterval = 15,
         isFallback: Bool = false,
+        allowFailover: Bool = true,
         handle: AICancelableRequest? = nil,
         completion: @escaping (Result<String, AIError>) -> Void
     ) -> AICancelableRequest? {
@@ -1064,13 +1092,13 @@ final class AIService {
         if !isFallback { setFailoverInUse(false) }
 
         // Если основной недавно упал, не ждём ещё один полный тайм-аут — сразу резерв.
-        if !isFallback,
+        if allowFailover, !isFallback,
            let backup = AIProviderStore.shared.failoverConfig,
            backup.baseURL != config.baseURL || backup.model != config.model,
            let failure = activeFailure(for: config) {
             AppLogger.shared.warn("AI", "Основной провайдер в карантине, запрос сразу уходит в failover", details: "\(config.baseURL) / \(config.model); причина: \(failure.reason); резерв: \(backup.baseURL) / \(backup.model)")
             setFailoverInUse(true, reason: failure.reason)
-            return chat(messages: messages, using: backup, promptLength: promptLength, timeout: timeout, handle: requestHandle, completion: completion)
+            return chat(messages: messages, using: backup, promptLength: promptLength, timeout: timeout, allowFailover: false, handle: requestHandle, completion: completion)
         }
 
         guard let url = url(config.baseURL, path: "chat/completions") else {
@@ -1116,12 +1144,12 @@ final class AIService {
                 let reason = "\(nsError.domain) code=\(nsError.code): \(error.localizedDescription), \(elapsed) мс"
                 AppLogger.shared.error("AI", "Сетевой сбой chat-completions", details: "\(config.baseURL) / \(config.model); \(reason)")
                 let aiError = AIError.network(error.localizedDescription)
-                if let backup = AIProviderStore.shared.failoverConfig, backup.baseURL != config.baseURL || backup.model != config.model {
+                if allowFailover, let backup = AIProviderStore.shared.failoverConfig, backup.baseURL != config.baseURL || backup.model != config.model {
                     if self?.shouldTriggerFailover(for: aiError) == true {
                         self?.markFailed(config, reason: reason)
                         self?.setFailoverInUse(true, reason: reason)
                         AppLogger.shared.warn("AI", "Основной провайдер недоступен (тайм-аут/сеть), переключение на резервный (Failover)", details: "причина: \(reason); основной: \(config.baseURL) / \(config.model); резерв: \(backup.baseURL) / \(backup.model)")
-                        _ = self?.chat(messages: messages, using: backup, promptLength: promptLength, timeout: timeout, handle: requestHandle, completion: completion)
+                        _ = self?.chat(messages: messages, using: backup, promptLength: promptLength, timeout: timeout, allowFailover: false, handle: requestHandle, completion: completion)
                         return
                     }
                 }
@@ -1146,6 +1174,7 @@ final class AIService {
                         promptLength: promptLength,
                         timeout: timeout,
                         isFallback: true,
+                        allowFailover: allowFailover,
                         handle: requestHandle,
                         completion: completion
                     )
@@ -1156,12 +1185,12 @@ final class AIService {
                 let reason = "HTTP \(http.statusCode): \(errDetail), \(Self.elapsedMs(since: startedAt)) мс"
                 AppLogger.shared.error("AI", "Ошибка ответа chat-completions", details: "\(config.baseURL) / \(config.model); \(reason)")
                 // Failover при 401, 403, 404, 429, 5xx
-                if let backup = AIProviderStore.shared.failoverConfig, backup.baseURL != config.baseURL || backup.model != config.model {
+                if allowFailover, let backup = AIProviderStore.shared.failoverConfig, backup.baseURL != config.baseURL || backup.model != config.model {
                     if self?.shouldTriggerFailover(for: httpErr) == true {
                         self?.markFailed(config, reason: reason)
                         self?.setFailoverInUse(true, reason: reason)
                         AppLogger.shared.warn("AI", "Сбой основного провайдера (\(http.statusCode)), переключение на резервный (Failover)", details: "причина: \(reason); основной: \(config.baseURL) / \(config.model); резерв: \(backup.baseURL) / \(backup.model)")
-                        _ = self?.chat(messages: messages, using: backup, promptLength: promptLength, timeout: timeout, handle: requestHandle, completion: completion)
+                        _ = self?.chat(messages: messages, using: backup, promptLength: promptLength, timeout: timeout, allowFailover: false, handle: requestHandle, completion: completion)
                         return
                     }
                 }

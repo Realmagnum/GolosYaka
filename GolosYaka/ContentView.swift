@@ -665,6 +665,7 @@ struct NoteAIMenuButton: View {
     @Binding var aiRequest: AIActionRequest?
     @Binding var showCreatePrompt: Bool
     @Binding var showPromptManager: Bool
+    @StateObject private var providerState = AISelectionToolbarState()
 
     var body: some View {
         UIDropdownMenu(items: {
@@ -672,14 +673,15 @@ struct NoteAIMenuButton: View {
                 let isBuiltin = AIPromptDefaults.builtinIDs.contains(t.id)
                 let label: Text = (!t.isCustom || isBuiltin) ? Text(LocalizedStringKey(t.title)) : Text(t.title)
                 return .action(text: label, icon: t.icon) {
-                    aiRequest = AIActionRequest(template: t, noteID: note.id, noteText: note.text)
+                    aiRequest = AIActionRequest(template: t, noteID: note.id, noteText: note.text, providerChoice: providerState.providerChoice)
                 }
             }
             arr.append(.divider)
             arr.append(.action(LocalizedStringKey("Новый промпт…"), icon: "plus") { showCreatePrompt = true })
             arr.append(.action(LocalizedStringKey("Управлять промптами…"), icon: "slider.horizontal.3") { showPromptManager = true })
             return arr
-        }()) {
+        }(), onOpen: { providerState.providerChoice = .primary },
+           header: AnyView(AIProviderChoiceHeader(state: providerState))) {
             HStack(spacing: 4) {
                 Image(systemName: "sparkles").font(.system(size: 11, weight: .medium))
                 Text(LocalizedStringKey("ИИ")).font(UIStyleFont.body(size: 13, weight: .medium))
@@ -1657,18 +1659,19 @@ struct ContentView: View {
         AISelectionToolbarPresenter.shared.update(
             anchorScreenRect: rect,
             templates: promptStore.actionTemplates,
-            onPick: { tpl in openSelectionAI(with: tpl) },
+            onPick: { tpl, choice in openSelectionAI(with: tpl, providerChoice: choice) },
             onClose: { currentSelection = nil }
         )
     }
 
-    private func openSelectionAI(with template: AIPromptTemplate) {
+    private func openSelectionAI(with template: AIPromptTemplate, providerChoice: AIProviderChoice) {
         guard let sel = currentSelection else { return }
         aiRequest = AIActionRequest(
             template: template,
             noteID: sel.noteID,
             noteText: sel.selectedText,
-            scope: .selection(range: sel.range, fullText: sel.fullText)
+            scope: .selection(range: sel.range, fullText: sel.fullText),
+            providerChoice: providerChoice
         )
     }
 

@@ -47,6 +47,23 @@ final class SmokeRunner {
 let runner = SmokeRunner()
 let r = runner
 
+// Разовый выбор провайдера по умолчанию основной; кэш изолирован без сохранения ключей.
+do {
+    let state = AISelectionToolbarState()
+    r.expectEqual(state.providerChoice, .primary, "Новая палитра выбирает основной провайдер")
+    state.providerChoice = .backup
+    r.expectEqual(AISelectionToolbarState().providerChoice, .primary, "Выбор резерва не переносится в новую палитру")
+    func config(_ model: String = "model", key: String = "secret-a") -> AIProviderConfig {
+        AIProviderConfig(baseURL: "https://example.com/v1", apiKey: key, model: model,
+                         reasoningEffort: .off, thinkingBudgetMode: .off, maxTokens: 100)
+    }
+    let primary = AICache.providerID(for: config(), choice: .primary)
+    r.expect(primary != AICache.providerID(for: config(), choice: .backup), "Кэш основного и резервного изолирован")
+    r.expect(primary != AICache.providerID(for: config("other"), choice: .primary), "Смена модели инвалидирует кэш")
+    r.expectEqual(primary, AICache.providerID(for: config(key: "secret-b"), choice: .primary), "API-ключ не входит в идентификатор кэша")
+    r.expect(!primary.contains("secret-a"), "Кэш не содержит секретов")
+}
+
 // Модельные списки провайдеров изолированы по ID.
 do {
     let cache = ["provider-a": ["a-model"], "provider-b": ["b-model"]]

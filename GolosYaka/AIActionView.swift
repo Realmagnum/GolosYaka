@@ -7,12 +7,14 @@ struct AIActionRequest: Identifiable {
     let noteID: UUID
     let noteText: String
     let scope: AIScope
+    let providerChoice: AIProviderChoice
 
-    init(template: AIPromptTemplate, noteID: UUID, noteText: String, scope: AIScope = .wholeNote) {
+    init(template: AIPromptTemplate, noteID: UUID, noteText: String, scope: AIScope = .wholeNote, providerChoice: AIProviderChoice = .primary) {
         self.template = template
         self.noteID = noteID
         self.noteText = noteText
         self.scope = scope
+        self.providerChoice = providerChoice
     }
 }
 
@@ -41,7 +43,35 @@ final class AICache {
         let noteID: UUID
         let templateID: String
         let scopeID: String
+        let providerID: String
     }
+
+    /// Cache identity deliberately excludes credentials, but includes all generation settings.
+    private struct ProviderIdentity: Encodable {
+        let choice: String
+        let baseURL: String
+        let model: String
+        let reasoningEffort: String
+        let thinkingBudgetMode: String
+        let maxTokens: Int
+    }
+
+    static func providerID(for config: AIProviderConfig, choice: AIProviderChoice) -> String {
+        let identity = ProviderIdentity(
+            choice: choice == .backup ? "backup" : "primary",
+            baseURL: config.baseURL,
+            model: config.model,
+            reasoningEffort: config.reasoningEffort.rawValue,
+            thinkingBudgetMode: config.thinkingBudgetMode.rawValue,
+            maxTokens: config.maxTokens
+        )
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        guard let data = try? encoder.encode(identity),
+              let value = String(data: data, encoding: .utf8) else { return "" }
+        return value
+    }
+
     private struct Entry {
         let sourceText: String
         let result: String
@@ -51,6 +81,7 @@ final class AICache {
         let noteID: String
         let templateID: String
         let scopeID: String?
+        let providerID: String?
         let sourceText: String
         let result: String
         let date: Date
@@ -68,14 +99,14 @@ final class AICache {
         AppPaths.applicationSupportDirectory?.appendingPathComponent("ai_cache.json")
     }
 
-    func result(noteID: UUID, templateID: String, scopeID: String = "", for text: String) -> String? {
-        guard let entry = entries[Key(noteID: noteID, templateID: templateID, scopeID: scopeID)],
+    func result(noteID: UUID, templateID: String, scopeID: String = "", providerID: String = "", for text: String) -> String? {
+        guard let entry = entries[Key(noteID: noteID, templateID: templateID, scopeID: scopeID, providerID: providerID)],
               entry.sourceText == text else { return nil }
         return entry.result
     }
 
-    func store(noteID: UUID, templateID: String, scopeID: String = "", text: String, result: String) {
-        let key = Key(noteID: noteID, templateID: templateID, scopeID: scopeID)
+    func store(noteID: UUID, templateID: String, scopeID: String = "", providerID: String = "", text: String, result: String) {
+        let key = Key(noteID: noteID, templateID: templateID, scopeID: scopeID, providerID: providerID)
         entries[key] = Entry(sourceText: text, result: result, date: Date())
         if entries.count > limit {
             if let oldest = entries.min(by: { $0.value.date < $1.value.date })?.key {
@@ -100,7 +131,7 @@ final class AICache {
 
     private func persist() {
         let snapshot = entries.map { key, entry in
-            StoredEntry(noteID: key.noteID.uuidString, templateID: key.templateID, scopeID: key.scopeID, sourceText: entry.sourceText, result: entry.result, date: entry.date)
+            StoredEntry(noteID: key.noteID.uuidString, templateID: key.templateID, scopeID: key.scopeID, providerID: key.providerID, sourceText: entry.sourceText, result: entry.result, date: entry.date)
         }
         ioQueue.async { [weak self] in
             guard let self, let url = self.fileURL else { return }
@@ -116,7 +147,7 @@ final class AICache {
               let payload = try? JSONDecoder().decode([StoredEntry].self, from: data) else { return }
         for item in payload.prefix(limit) {
             guard let noteID = UUID(uuidString: item.noteID) else { continue }
-            entries[Key(noteID: noteID, templateID: item.templateID, scopeID: item.scopeID ?? "")] = Entry(sourceText: item.sourceText, result: item.result, date: item.date)
+            entries[Key(noteID: noteID, templateID: item.templateID, scopeID: item.scopeID ?? "", providerID: item.providerID ?? "")] = Entry(sourceText: item.sourceText, result: item.result, date: item.date)
         }
     }
 }
@@ -594,9 +625,16 @@ struct AIResultSheet: View {
         }
     }
 
+    // Пока сервис не возвращает фактического исполнителя, результаты автоматического
+    // failover не кэшируем под именем основного провайдера.
+    private var canCacheResult: Bool {
+        request.providerChoice == .backup || AIProviderStore.shared.failoverConfig == nil
+    }
+
     private func run() {
         let scopeID = request.scope.cacheKey
-        if let cached = AICache.shared.result(noteID: request.noteID, templateID: request.template.id, scopeID: scopeID, for: request.noteText) {
+        if canCacheResult, let config = request.providerChoice.config,
+           let cached = AICache.shared.result(noteID: request.noteID, templateID: request.template.id, scopeID: scopeID, providerID: AICache.providerID(for: config, choice: request.providerChoice), for: request.noteText) {
             resultText = cached
             fromCache = true
             phase = .done
@@ -617,7 +655,7 @@ struct AIResultSheet: View {
         reasoningText = ""
         cancelGeneration()
 
-        guard AIProviderStore.shared.isConfigured else {
+        guard let config = request.providerChoice.config else {
             phase = .error
             errorMessage = .key("ИИ-провайдер не настроен. Добавьте ключ в Настройках → ИИ-провайдер.")
             return
@@ -627,8 +665,9 @@ struct AIResultSheet: View {
         let messages = request.template.messages(for: request.noteText, dynamicTerms: dynamicCandidates)
         currentTask = AIService.shared.chatStream(
             messages: messages,
-            using: AIProviderStore.shared.config,
+            using: config,
             promptLength: request.noteText.count,
+            allowFailover: request.providerChoice == .primary,
             onChunk: { [self] contentChunk, reasoningChunk in
                 if let reasoningChunk, !reasoningChunk.isEmpty {
                     reasoningText.append(reasoningChunk)
@@ -648,8 +687,8 @@ struct AIResultSheet: View {
                         let final = text.trimmingCharacters(in: .whitespacesAndNewlines)
                         resultText = final.isEmpty ? resultText.trimmingCharacters(in: .whitespacesAndNewlines) : final
                         phase = .done
-                        if !resultText.isEmpty {
-                            AICache.shared.store(noteID: request.noteID, templateID: request.template.id, scopeID: request.scope.cacheKey, text: request.noteText, result: resultText)
+                        if canCacheResult && !resultText.isEmpty {
+                            AICache.shared.store(noteID: request.noteID, templateID: request.template.id, scopeID: request.scope.cacheKey, providerID: AICache.providerID(for: config, choice: request.providerChoice), text: request.noteText, result: resultText)
                         }
                     case .failure(let error):
                         if !resultText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
