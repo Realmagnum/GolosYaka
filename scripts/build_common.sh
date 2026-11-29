@@ -97,6 +97,14 @@ stage_gigaam4() {
         return 0
     fi
 
+    local asset
+    for asset in encoder.onnx vad.onnx weights_e2e.bin weights_e2e.txt tokens_e2e.txt weights_raw.bin weights_raw.txt tokens_raw.txt mel_fb.bin hann.bin meta.json; do
+        if [[ ! -s "$assets/$asset" ]]; then
+            echo "❌ Неполный комплект GigaAM v4: $assets/$asset" >&2
+            return 1
+        fi
+    done
+
     local sdk
     sdk="$(xcrun --show-sdk-path)"
     echo "==> Сборка gigaam4-cli (arm64, ONNX Runtime из $ort)..."
@@ -139,6 +147,27 @@ stage_bundle() {
     local build_number="$4"
     local contents="$bundle/Contents"
     local resources="$contents/Resources"
+
+    # Проверяем источник до удаления предыдущей рабочей сборки.
+    if [[ ! -d "$GOLOSYAKA_RESOURCES_SRC" ]]; then
+        echo "❌ Не найдены исходные ресурсы: $GOLOSYAKA_RESOURCES_SRC" >&2
+        echo "   Укажите каталог: GOLOSYAKA_RESOURCES_DIR=/path/to/Resources" >&2
+        return 1
+    fi
+    local source_real target_real
+    source_real="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$GOLOSYAKA_RESOURCES_SRC")"
+    target_real="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$bundle")"
+    if [[ "$source_real" == "$target_real" || "$source_real" == "$target_real/"* ]]; then
+        echo "❌ Источник ресурсов находится внутри пересобираемого бандла: $source_real" >&2
+        return 1
+    fi
+    local required
+    for required in ffmpeg whisper-cli transcribe-cli gigaam.gguf; do
+        if [[ ! -s "$GOLOSYAKA_RESOURCES_SRC/$required" ]]; then
+            echo "❌ Отсутствует обязательный ресурс: $GOLOSYAKA_RESOURCES_SRC/$required" >&2
+            return 1
+        fi
+    done
 
     echo "==> Сборка бандла: $bundle"
     rm -rf "$bundle"

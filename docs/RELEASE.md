@@ -1,6 +1,6 @@
 # Release Checklist — GolosYaka
 
-Единый источник версии — файл `VERSION` (`1.14.0`). Из него берут версию
+Единый источник версии — файл `VERSION` (текущая версия: `1.22.0`). Из него берут версию
 `build-dev.sh`, `build-release.sh`, шаблон `Info.plist` и Xcode (`MARKETING_VERSION`).
 Расхождение версий ловит `scripts/verify_project_invariants.py` — сборка упадёт.
 
@@ -28,14 +28,19 @@ python3 scripts/verify_project_invariants.py
 
 ```bash
 GOLOSYAKA_RESOURCES_DIR=/Applications/GolosYaka.app/Contents/Resources \
-  ./build-release.sh --arch universal
+  ./build-release.sh --arch arm64
 ```
+
+Релиз 1.22.0 предназначен для Apple Silicon. Исходные speech helpers из 1.21.0 — arm64;
+наличие universal-бинарника основного приложения само по себе не означает поддержку Intel.
+Скрипт проверяет архитектуры обязательных helpers. Для `--arch universal` нужны ресурсы
+с обоими slices, а не только universal Swift executable.
 
 Каталог ресурсов должен содержать: `ffmpeg`, `whisper-cli`, `transcribe-cli`,
 `gigaam.gguf`, `AppIcon.icns`, `Assets.car`. Для GigaAM v4 сборка сама добавляет
 `gigaam4-cli`, каталог `gigaam4/` и `libonnxruntime.1.dylib` (см.
-`scripts/gigaam4/README.md`); если ассетов нет, v4 пропускается и приложение
-работает на v3. Скрипт копирует их через
+`scripts/gigaam4/README.md`). Dev-сборка допускает отсутствие v4; релизная сборка
+останавливается при отсутствии необходимых компонентов. Скрипт копирует ресурсы через
 `rsync --copy-links` и падает, если в бандле остался хоть один симлинк
 (`codesign --verify` на таких бандлах даёт
 `invalid destination for symbolic link in bundle`).

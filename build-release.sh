@@ -21,7 +21,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/build_common.sh
 source "$ROOT/scripts/build_common.sh"
 
-ARCHS="universal"
+# Поставляемые speech helpers — arm64. Не маркируем такой бандл universal.
+ARCHS="arm64"
 IDENTITY=""
 NOTARY_PROFILE=""
 OUTPUT_DIR="$ROOT/dist"
@@ -66,6 +67,29 @@ if [[ "$IDENTITY" == "-" ]]; then
 else
     HARDENED="hardened"
 fi
+
+# Релиз с заявленной GigaAM v4 нельзя молча собрать без её runtime.
+if [[ ! -s "${GOLOSYAKA_GIGAAM4_ASSETS:-$ROOT/GolosYaka/gigaam4}/encoder.onnx" ||
+      ! -f "${GOLOSYAKA_ONNXRUNTIME_DIR:-/opt/homebrew}/include/onnxruntime/onnxruntime_cxx_api.h" ||
+      ! -s "${GOLOSYAKA_ONNXRUNTIME_LIB:-$ROOT/third_party/onnxruntime/libonnxruntime.1.dylib}" ]]; then
+    echo "❌ Для релиза 1.22 необходимы ассеты GigaAM v4 и ONNX Runtime. См. scripts/gigaam4/README.md" >&2
+    exit 1
+fi
+
+# Проверяем, что обязательные helpers действительно поддерживают все заявленные slices.
+for tool in ffmpeg whisper-cli transcribe-cli; do
+    case "$ARCHS" in
+        universal) required_archs="arm64 x86_64" ;;
+        arm64|x86_64) required_archs="$ARCHS" ;;
+        *) echo "❌ Неизвестная архитектура: $ARCHS" >&2; exit 1 ;;
+    esac
+    for arch in $required_archs; do
+        if ! lipo "$GOLOSYAKA_RESOURCES_SRC/$tool" -verify_arch "$arch" >/dev/null 2>&1; then
+            echo "❌ $tool не поддерживает $arch. Укажите совместимые ресурсы или --arch arm64." >&2
+            exit 1
+        fi
+    done
+done
 
 verify_invariants
 

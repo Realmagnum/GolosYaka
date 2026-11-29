@@ -1,51 +1,91 @@
-# GolosYaka 1.22.0
+# GolosYaka 1.22.0 — новый голос, больше контроля
 
-## Русский
+## 🇷🇺 Русский
 
-### GigaAM v4 — новая модель распознавания по умолчанию
-- **GigaAM v4 (RNN-T, e2e)** заменила v3: меньше ошибок на русском и заметно
-  лучше с английскими IT-терминами. На 1455 ваших записях (7,46 ч речи)
-  канонических терминов стало **179 против 87**, транслитерационных ошибок —
-  **на 43% меньше**, а `DHCP`, `OpenCode`, `Docker`, `DeepSeek`, `Cloudflare`
-  теперь распознаются правильно там, где v3 выдавала `JCP`, `Open код`, `DCT`.
-- **v3 осталась в каталоге моделей** — можно переключиться и сравнить на своих
-  записях.
-- Для существующих установок выполняется однократный переход на v4, если модель
-  не выбирали вручную.
-- Модель работает полностью локально: int8 ONNX + собственный `gigaam4-cli`
-  (ONNX Runtime, Accelerate). Размер модели в бандле — 242 МБ, старт — около
-  0,7 с, скорость — примерно как у v3.
+**Локальное распознавание с GigaAM v4, бережная обработка длинных записей и выбор AI-провайдера прямо перед действием.**
 
-### Прочее
-- **Гибридная нарезка длинных записей:** нативный GigaAM VAD определяет границы
-  речи, а приложение упаковывает их в окна ≤25 с с перекрытием. Это уменьшает
-  число ложных точек и склеенных предложений на длинных записях; при отсутствии
-  VAD автоматически используется прежний чанкер.
-- **Меню выбора модели расширено:** названия `GigaAM v4`, `GigaAM v3` и Whisper
-  больше не обрезаются, выпадающий список шире поля ввода.
-- Обновлены бейдж и заставка: `GIGAAM V4`.
-- Подробный отчёт об исследовании и сравнении: `docs/GIGAAM4-RESEARCH.md`.
-- Требование для v4: macOS 14+ (само приложение по-прежнему запускается на 13+).
+### 🎙 GigaAM v4: новое поколение локального распознавания
 
-## English
+- **GigaAM v4 RNN-T (e2e)** — новая модель по умолчанию на совместимых Mac. Распознавание выполняется на устройстве: аудио не отправляется в облако.
+- Особое внимание — смешанной русской речи и английским IT-терминам. В исследовании проекта v4 чаще сохраняла названия технологий в исходном написании; результаты и ограничения сравнения открыто описаны в [отчёте](https://github.com/Realmagnum/GolosYaka/blob/main/docs/GIGAAM4-RESEARCH.md). Это наблюдения на тестовой выборке, а не обещание одинакового качества для любого аудио.
+- **GigaAM v3 остаётся доступна** в каталоге: можно выбрать привычную модель и сравнить результат на своих записях.
 
-### GigaAM v4 is the new default recognition model
-- **GigaAM v4 (RNN-T, e2e)** replaces v3: fewer Russian errors and a large gain
-  on English IT terminology. Across 1455 of your recordings (7.46 h of speech),
-  canonical terms grew from **87 to 179**, transliteration errors dropped by
-  **43%**, and `DHCP`, `OpenCode`, `Docker`, `DeepSeek`, `Cloudflare` are now
-  recognized where v3 produced `JCP`, `Open код`, `DCT`.
-- **v3 remains in the model catalogue** for side-by-side comparison.
-- Existing installs switch to v4 once, unless a model was chosen manually.
-- Fully local: int8 ONNX + a dedicated `gigaam4-cli` (ONNX Runtime, Accelerate).
-  The bundled model is 242 MB, startup is about 0.7 s, and speed is on par with v3.
+### 🌊 Длинные записи — с учётом границ речи
 
-### Other
-- **Hybrid long-form segmentation:** native GigaAM VAD finds speech boundaries and
-  the app packs them into ≤25 s windows with overlap, reducing false sentence
-  breaks and run-ons; falls back to the previous chunker if VAD is unavailable.
-- **Wider model menu:** `GigaAM v4`, `GigaAM v3` and Whisper names no longer
-  truncate; the dropdown is wider than its trigger.
-- Updated badge and splash: `GIGAAM V4`.
-- Full research and comparison report: `docs/GIGAAM4-RESEARCH.md`.
-- v4 requires macOS 14+ (the app itself still runs on 13+).
+- Гибридная сегментация использует GigaAM VAD для поиска участков речи и собирает их в окна до 25 секунд с перекрытием.
+- Уточнена обработка коротких слов между паузами: речь не должна теряться при объединении соседних участков.
+- Если VAD недоступен, используется прежний алгоритм нарезки.
+
+### ✨ Основной или резервный AI — решаете вы
+
+- Вверху меню шаблонов появился переключатель **«Основной / Резервный»**: в меню кнопки AI, при обработке выделения внутри программы и по глобальному сочетанию `⌥ ⇧ Space`.
+- Основной выбран при каждом открытии. Резервный можно вызвать **сразу**, не дожидаясь ошибки основного и не меняя постоянные настройки.
+- Ручной выбор работает независимо от автоматического failover и использует модель и параметры резервного провайдера.
+- Кэш учитывает выбранный маршрут, модель и параметры генерации; при автоматическом failover результат не сохраняется под именем основного провайдера.
+- Исправлен запуск шаблона клавишей Enter или цифрой для выделения внутри приложения.
+
+### 🛠 Небольшие, но важные улучшения
+
+- Расширено меню выбора модели: длинные названия не обрезаются.
+- Обновлены заставка и обозначение модели GigaAM v4.
+- Проверки сборки выявляют отсутствующие ресурсы до удаления предыдущего dev-бандла; релиз нельзя незаметно упаковать без необходимых компонентов v4.
+
+### 📦 Установка и совместимость
+
+Этот релиз предназначен для **Apple Silicon (M1 и новее), macOS 13+**. GigaAM v4 требует macOS 14+; на macOS 13 используется GigaAM v3. Intel-сборка в этот релиз не входит.
+
+Сборка подписана ad-hoc и не нотаризована. После переноса в Applications при необходимости выполните:
+
+```bash
+xattr -cr /Applications/GolosYaka.app
+```
+
+После обновления macOS может попросить заново выдать доступ к микрофону, Accessibility и сохранённым ключам в Keychain. Для Accessibility удалите старую запись приложения из списка и добавьте его заново.
+
+---
+
+## 🇬🇧 English
+
+**On-device speech recognition with GigaAM v4, speech-aware long-recording segmentation, and an AI provider choice right before each action.**
+
+### 🎙 GigaAM v4: the next local recognition engine
+
+- **GigaAM v4 RNN-T (e2e)** is the new default on compatible Macs. Recognition runs on your device; audio is not uploaded to the cloud.
+- The project's evaluation found better preservation of English technology names in Russian speech. See the [research report](https://github.com/Realmagnum/GolosYaka/blob/main/docs/GIGAAM4-RESEARCH.md) for methods and limitations. These are observations on a test corpus, not a universal accuracy guarantee.
+- **GigaAM v3 remains available** in the model catalogue for comparison and familiar workflows.
+
+### 🌊 Speech-aware long recordings
+
+- Hybrid segmentation uses GigaAM VAD to locate speech, then packs it into overlapping windows of up to 25 seconds.
+- Refined handling of short words between pauses helps preserve speech when neighbouring regions are combined.
+- The previous chunker remains available as an automatic fallback when VAD is unavailable.
+
+### ✨ Your choice: primary or backup AI
+
+- A **Primary / Backup** switch now appears above templates in the AI button menu, in-app selection palette, and global `⌥ ⇧ Space` palette.
+- Every menu opens with Primary selected. Choose Backup to send the action directly to it, without waiting for a primary failure or changing your saved settings.
+- Manual routing is independent of automatic failover and respects the backup provider's model and generation settings.
+- Cache identity includes the chosen route, model, and generation settings. Automatic-failover results are not cached under the primary provider's identity.
+- Fixed Enter/number-key template activation for in-app selections.
+
+### 🛠 Polish and release safeguards
+
+- Wider model menus keep long model names readable.
+- Updated GigaAM v4 branding on the splash screen and model badge.
+- Build preflight checks catch missing resources before deleting the previous dev bundle; release packaging requires the v4 runtime components.
+
+### 📦 Installation and compatibility
+
+This release targets **Apple Silicon (M1 or later), macOS 13+**. GigaAM v4 requires macOS 14+; macOS 13 uses GigaAM v3. An Intel build is not included in this release.
+
+This build is ad-hoc signed and is not notarized. After moving it to Applications, run this if macOS blocks the first launch:
+
+```bash
+xattr -cr /Applications/GolosYaka.app
+```
+
+After an update, macOS may request Microphone, Accessibility, or Keychain access again. For Accessibility, remove the old application entry and add it back.
+
+---
+
+**Full changelog:** https://github.com/Realmagnum/GolosYaka/compare/v1.21.0...v1.22.0
