@@ -1,6 +1,6 @@
 # Release Checklist — GolosYaka
 
-Единый источник версии — файл `VERSION` (текущая версия: `1.22.0`). Из него берут версию
+Единый источник версии — файл `VERSION` (текущая версия: `1.23.0`). Из него берут версию
 `build-dev.sh`, `build-release.sh`, шаблон `Info.plist` и Xcode (`MARKETING_VERSION`).
 Расхождение версий ловит `scripts/verify_project_invariants.py` — сборка упадёт.
 
@@ -31,7 +31,7 @@ GOLOSYAKA_RESOURCES_DIR=/Applications/GolosYaka.app/Contents/Resources \
   ./build-release.sh --arch arm64
 ```
 
-Релиз 1.22.0 предназначен для Apple Silicon. Исходные speech helpers из 1.21.0 — arm64;
+Релиз 1.23.0 предназначен для Apple Silicon. Исходные speech helpers из 1.21.0 — arm64;
 наличие universal-бинарника основного приложения само по себе не означает поддержку Intel.
 Скрипт проверяет архитектуры обязательных helpers. Для `--arch universal` нужны ресурсы
 с обоими slices, а не только universal Swift executable.
@@ -39,8 +39,9 @@ GOLOSYAKA_RESOURCES_DIR=/Applications/GolosYaka.app/Contents/Resources \
 Каталог ресурсов должен содержать: `ffmpeg`, `whisper-cli`, `transcribe-cli`,
 `AppIcon.icns`. Для GigaAM v4 сборка сама добавляет
 `gigaam4-cli`, каталог `gigaam4/` и `libonnxruntime.1.dylib` (см.
-`scripts/gigaam4/README.md`). GigaAM v3 (`gigaam.gguf`, ~261 МБ) **не входит в релиз**:
-она скачивается при явном выборе модели. Для офлайн-разработки её можно оставить
+`scripts/gigaam4/README.md`). GigaAM v3 (`gigaam.gguf`, ~261 МБ) и GigaAM-Dev
+(`gigaam-dev.gguf`, ~255 МБ) **не входят в релиз**: они скачиваются при явном выборе модели.
+В `transcribe-cli` для GigaAM-Dev нужна версия из transcribe.cpp 0.6.0 и новее. Для офлайн-разработки её можно оставить
 в dev-бандле через `GOLOSYAKA_BUNDLE_V3=1`. Dev-сборка допускает отсутствие v4;
 релизная сборка останавливается при отсутствии необходимых компонентов. Скрипт
 копирует ресурсы через `rsync --copy-links` и падает, если в бандле остался хоть

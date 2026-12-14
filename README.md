@@ -23,7 +23,7 @@ GolosYaka turns speech into clean text right at your cursor (`⌥ + Space`), tra
 
 ## Highlights
 
-- **100% Local Speech Recognition** — Powered by **Sber GigaAM v4** and **Whisper Large v3 Turbo** on Apple Silicon (~70 MB idle RAM). Audio never leaves your Mac.
+- **100% Local Speech Recognition** — Powered by **Sber GigaAM v4**, optional downloadable **GigaAM-Dev for IT terms**, and **Whisper Large v3 Turbo** on Apple Silicon (~70 MB idle RAM). Audio never leaves your Mac.
 - **Instant Direct Input** — Dictate into any app (Xcode, VS Code, Obsidian, Telegram, Slack, browsers) or use Push-to-Talk mode.
 - **IT-Term Dictionary & Auto-Learning** — Automatically restores phonetic technical terms and bilingual slang (`Tailscale`, `OpenCode`, `Ollama`, `Kubernetes`, etc.) with an AI candidate review buffer.
 - **Lossless Long-Audio Chunking** — Splits long recordings along adaptive silence boundaries so words at chunk edges are never dropped.
@@ -59,7 +59,7 @@ xattr -cr /Applications/GolosYaka.app
 | :--- | :--- |
 | **OS** | macOS 13.0+ (Ventura, Sonoma, Sequoia) |
 | **Hardware** | Apple Silicon (M1 – M5) |
-| **Speech Engines** | GigaAM v4 RNN-T (`ONNX int8`), GigaAM v3 RNN-T (`GGUF Q8_0`), Whisper Large v3 Turbo, Custom Remote ASR |
+| **Speech Engines** | GigaAM v4 RNN-T (`ONNX int8`), GigaAM-Dev RNN-T (`GGUF Q8_0`, downloadable), GigaAM v3 RNN-T (`GGUF Q8_0`, downloadable), Whisper Large v3 Turbo, Custom Remote ASR |
 | **Memory Footprint** | ~70 MB idle / ~450 MB while transcribing (GigaAM v4) |
 | **Interface Languages** | English & Russian (live switching) |
 
