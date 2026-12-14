@@ -7432,6 +7432,23 @@
           }
         }
       }
+    },
+    "RecognitionModel.GigaAMDev": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Russian (GigaAM-Dev)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Русская (GigaAM-Dev)"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -1575,7 +1575,7 @@ class AudioCapture: NSObject, ObservableObject, AVAudioRecorderDelegate {
         // 2. Встроенные модели GigaAM: v4 (gigaam4-cli) и v3 (transcribe-cli).
         // VAD-окна уже вырезаны по речевым границам: сжатие внутренних пауз в них
         // заставляет RNN-T терять короткие слова, поэтому его пропускаем.
-        if model.isBundled {
+        if model.isBundled || model.inferenceType == .bundledCLI || model.inferenceType == .bundledGiga4 {
             let clamped = skipSilenceClamping ? nil : Self.clampSilences(wavURL: wavURL)
             let effectiveWavURL = clamped?.url ?? wavURL
             defer {

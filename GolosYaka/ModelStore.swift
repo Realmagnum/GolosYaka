@@ -93,6 +93,19 @@ extension RecognitionModel {
         downloadURL: nil,
         inferenceType: .bundledGiga4
     )
+    static let russianGigaAMDev = RecognitionModel(
+        id: "ru_gigaam_dev",
+        name: "RecognitionModel.GigaAMDev",
+        systemName: "GigaAM-Dev",
+        languageCode: "ru",
+        fileName: "gigaam-dev.gguf",
+        isBundled: false,
+        sizeMB: 255,
+        downloadURL: URL(string: "https://huggingface.co/alesha-pro/GigaAM-Dev-GGUF/resolve/main/GigaAM-Dev-Q8_0.gguf"),
+        mirrorURLs: [URL(string: "https://hf-mirror.com/alesha-pro/GigaAM-Dev-GGUF/resolve/main/GigaAM-Dev-Q8_0.gguf")].compactMap { $0 },
+        sha256: "058bf20a7e3ad2184b25178aa4ec00fcaf6f7622d4563641521d0e98f6b7448b",
+        inferenceType: .bundledCLI
+    )
     static let russianGigaAM = RecognitionModel(
         id: "ru_giga",
         name: "RecognitionModel.Russian",
@@ -160,7 +173,7 @@ enum ModelDownloadStatus: Equatable {
 final class ModelStore: NSObject, ObservableObject {
     static let shared = ModelStore()
 
-    static let builtinCatalog: [RecognitionModel] = [.russianGigaAM4, .russianGigaAM, .englishTurbo, .englishMedium]
+    static let builtinCatalog: [RecognitionModel] = [.russianGigaAM4, .russianGigaAMDev, .russianGigaAM, .englishTurbo, .englishMedium]
 
     /// The optional helper is arm64-only and linked with a macOS 14 minimum.
     /// Keep the universal macOS 13 application usable without launching it.
